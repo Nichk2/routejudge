@@ -1,0 +1,18 @@
+{
+  "_doc": "Quick label/category counts for a dataset slice (historically the validation set: 210 examples). Not read by training or validate_data.py — inspection only. Numbers may be outdated relative to the current JSONL files.",
+  "total": 210,
+  "labels": {
+    "EASY": 81,
+    "MEDIUM": 84,
+    "HARD": 45
+  },
+  "categories": {
+    "math": 30,
+    "coding": 30,
+    "facts": 30,
+    "creative": 30,
+    "emotional": 30,
+    "trick": 30,
+    "realistic": 30
+  }
+}

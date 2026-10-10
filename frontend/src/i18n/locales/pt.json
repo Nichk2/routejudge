@@ -1,0 +1,174 @@
+{
+  "common": {
+    "appName": "RouteJudge",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu",
+    "version": "RouteJudge v{{version}}",
+    "userName": "Usuário",
+    "language": "Idioma",
+    "collapseSidebar": "Recolher menu",
+    "expandSidebar": "Expandir menu"
+  },
+  "nav": {
+    "dashboard": {
+      "label": "Dashboard",
+      "subtitle": "Visão geral do roteamento de queries"
+    },
+    "stats": {
+      "label": "Estatísticas",
+      "subtitle": "Métricas de custo, latência e distribuição"
+    },
+    "history": {
+      "label": "Histórico",
+      "subtitle": "Consultas classificadas recentemente"
+    },
+    "leaderboard": {
+      "label": "Leaderboard",
+      "subtitle": "Ranking de modelos por desempenho"
+    },
+    "settings": {
+      "label": "Configurações",
+      "subtitle": "Preferências e parâmetros do roteador"
+    }
+  },
+  "difficulty": {
+    "easy": "Fácil",
+    "medium": "Médio",
+    "hard": "Difícil"
+  },
+  "messages": {
+    "apiError": "Algo deu errado ao falar com o servidor. Tente novamente.",
+    "networkError": "Não foi possível conectar à API. Verifique se o backend está rodando.",
+    "unknownError": "Ocorreu um erro inesperado.",
+    "emptyQuery": "Digite uma pergunta antes de enviar.",
+    "noHistory": "Nenhuma consulta registrada ainda.",
+    "feedbackSuccess": "Feedback enviado, obrigado!",
+    "noRecentQuery": "Não há consulta recente para avaliar."
+  },
+  "pages": {
+    "historyPlaceholder": "Conteúdo de Histórico em construção."
+  },
+  "stats": {
+    "cards": {
+      "totalQueries": "Total de consultas",
+      "avgLatency": "Média de latência",
+      "costSaved": "Economia gerada",
+      "hitRate": "Taxa de acerto"
+    },
+    "distribution": {
+      "title": "Distribuição por dificuldade",
+      "empty": "Nenhuma consulta registrada ainda.",
+      "ariaLabel": "Distribuição por dificuldade: {{summary}}",
+      "tooltipUnit_one": "consulta",
+      "tooltipUnit_other": "consultas"
+    },
+    "savings": {
+      "title": "Economia de custo",
+      "subtitle": "economizado em relação a usar GPT-4 para tudo",
+      "actualCost": "Custo real",
+      "estimatedGpt4": "Estimado com GPT-4",
+      "ariaLabel": "Percentual de economia de custo"
+    }
+  },
+  "history": {
+    "search": {
+      "placeholder": "Buscar por pergunta..."
+    },
+    "filter": {
+      "label": "Dificuldade",
+      "all": "Todas"
+    },
+    "columns": {
+      "id": "ID",
+      "query": "Pergunta",
+      "difficulty": "Dificuldade",
+      "model": "Modelo Usado",
+      "cost": "Custo",
+      "date": "Data"
+    },
+    "empty": "Nenhuma consulta encontrada",
+    "error": {
+      "message": "Não foi possível carregar o histórico.",
+      "retry": "Tentar novamente"
+    },
+    "detail": {
+      "title": "Consulta #{{id}}",
+      "prompt": "Pergunta completa",
+      "copy": "Copiar",
+      "copied": "Copiado!",
+      "close": "Fechar",
+      "latency": "Latência",
+      "rating": "Avaliação",
+      "noRating": "Sem avaliação"
+    }
+  },
+  "pagination": {
+    "label": "Paginação",
+    "previous": "Página anterior",
+    "next": "Próxima página",
+    "first": "Primeira página",
+    "last": "Última página",
+    "page": "Página {{page}}",
+    "showingRange": "Mostrando {{from}}–{{to}} de {{total}}"
+  },
+  "dashboard": {
+    "input": {
+      "placeholder": "Digite sua pergunta aqui...",
+      "send": "Enviar"
+    },
+    "suggestions": {
+      "capital": "Qual a capital da França?",
+      "python": "Escreva uma função Python",
+      "physics": "Explique física quântica"
+    },
+    "result": {
+      "cost": "Custo estimado",
+      "latency": "Latência",
+      "ragUsed": "RAG usado"
+    },
+    "feedback": {
+      "question": "Essa recomendação foi útil?",
+      "yes": "Sim",
+      "no": "Não",
+      "skip": "Pular",
+      "commentPlaceholder": "Conte mais (opcional)...",
+      "send": "Enviar avaliação"
+    }
+  },
+  "leaderboard": {
+    "columns": {
+      "rank": "#",
+      "model": "Modelo",
+      "accuracy": "Precisão",
+      "f1Score": "F1-Score",
+      "totalQueries": "Total de Consultas",
+      "avgRating": "Avaliação Média",
+      "avgCost": "Custo Médio"
+    },
+    "empty": "Nenhum dado de desempenho disponível",
+    "error": {
+      "message": "Não foi possível carregar o leaderboard.",
+      "retry": "Tentar novamente"
+    },
+    "insufficientData": "Ainda não há dados suficientes para o leaderboard",
+    "info": {
+      "title": "Como funciona o leaderboard",
+      "body": "O ranking é calculado a partir do feedback real dado após cada consulta roteada — não é um benchmark genérico. \"Precisão\" é a porcentagem de respostas avaliadas com 4 estrelas ou mais; \"F1-Score\" pondera isso pela quantidade de avaliações recebidas, para que poucas avaliações não distorçam o resultado. Use esse ranking para decidir se vale pagar mais por um modelo melhor ou se um mais barato já resolve."
+    }
+  },
+  "settings": {
+    "profile": {
+      "title": "Perfil",
+      "nameLabel": "Nome de exibição",
+      "namePlaceholder": "Como podemos te chamar?",
+      "changePhoto": "Alterar foto",
+      "removePhoto": "Remover foto",
+      "photoHint": "PNG ou JPG. A imagem é redimensionada automaticamente.",
+      "photoError": "Não foi possível processar essa imagem. Tente outro arquivo."
+    },
+    "language": {
+      "title": "Idioma",
+      "description": "Escolha o idioma da interface."
+    }
+  }
+}

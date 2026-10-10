@@ -1,0 +1,174 @@
+{
+  "common": {
+    "appName": "RouteJudge",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "version": "RouteJudge v{{version}}",
+    "userName": "User",
+    "language": "Language",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar"
+  },
+  "nav": {
+    "dashboard": {
+      "label": "Dashboard",
+      "subtitle": "Overview of query routing"
+    },
+    "stats": {
+      "label": "Statistics",
+      "subtitle": "Cost, latency, and distribution metrics"
+    },
+    "history": {
+      "label": "History",
+      "subtitle": "Recently classified queries"
+    },
+    "leaderboard": {
+      "label": "Leaderboard",
+      "subtitle": "Model ranking by performance"
+    },
+    "settings": {
+      "label": "Settings",
+      "subtitle": "Router preferences and parameters"
+    }
+  },
+  "difficulty": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard"
+  },
+  "messages": {
+    "apiError": "Something went wrong talking to the server. Please try again.",
+    "networkError": "Couldn't connect to the API. Check that the backend is running.",
+    "unknownError": "An unexpected error occurred.",
+    "emptyQuery": "Type a question before submitting.",
+    "noHistory": "No queries logged yet.",
+    "feedbackSuccess": "Feedback sent, thank you!",
+    "noRecentQuery": "There's no recent query to rate."
+  },
+  "pages": {
+    "historyPlaceholder": "History content coming soon."
+  },
+  "stats": {
+    "cards": {
+      "totalQueries": "Total queries",
+      "avgLatency": "Average latency",
+      "costSaved": "Cost saved",
+      "hitRate": "Satisfaction rate"
+    },
+    "distribution": {
+      "title": "Distribution by difficulty",
+      "empty": "No queries logged yet.",
+      "ariaLabel": "Distribution by difficulty: {{summary}}",
+      "tooltipUnit_one": "query",
+      "tooltipUnit_other": "queries"
+    },
+    "savings": {
+      "title": "Cost savings",
+      "subtitle": "saved compared to using GPT-4 for everything",
+      "actualCost": "Actual cost",
+      "estimatedGpt4": "Estimated with GPT-4",
+      "ariaLabel": "Cost savings percentage"
+    }
+  },
+  "history": {
+    "search": {
+      "placeholder": "Search by question..."
+    },
+    "filter": {
+      "label": "Difficulty",
+      "all": "All"
+    },
+    "columns": {
+      "id": "ID",
+      "query": "Question",
+      "difficulty": "Difficulty",
+      "model": "Model Used",
+      "cost": "Cost",
+      "date": "Date"
+    },
+    "empty": "No queries found",
+    "error": {
+      "message": "Couldn't load history.",
+      "retry": "Try again"
+    },
+    "detail": {
+      "title": "Query #{{id}}",
+      "prompt": "Full question",
+      "copy": "Copy",
+      "copied": "Copied!",
+      "close": "Close",
+      "latency": "Latency",
+      "rating": "Rating",
+      "noRating": "Not rated"
+    }
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "first": "First page",
+    "last": "Last page",
+    "page": "Page {{page}}",
+    "showingRange": "Showing {{from}}–{{to}} of {{total}}"
+  },
+  "dashboard": {
+    "input": {
+      "placeholder": "Type your question here...",
+      "send": "Send"
+    },
+    "suggestions": {
+      "capital": "What is the capital of France?",
+      "python": "Write a Python function",
+      "physics": "Explain quantum physics"
+    },
+    "result": {
+      "cost": "Estimated cost",
+      "latency": "Latency",
+      "ragUsed": "RAG used"
+    },
+    "feedback": {
+      "question": "Was this recommendation helpful?",
+      "yes": "Yes",
+      "no": "No",
+      "skip": "Skip",
+      "commentPlaceholder": "Tell us more (optional)...",
+      "send": "Send feedback"
+    }
+  },
+  "leaderboard": {
+    "columns": {
+      "rank": "#",
+      "model": "Model",
+      "accuracy": "Accuracy",
+      "f1Score": "F1 Score",
+      "totalQueries": "Total Queries",
+      "avgRating": "Avg. Rating",
+      "avgCost": "Avg. Cost"
+    },
+    "empty": "No performance data available",
+    "error": {
+      "message": "Couldn't load the leaderboard.",
+      "retry": "Try again"
+    },
+    "insufficientData": "Not enough data for the leaderboard yet",
+    "info": {
+      "title": "How the leaderboard works",
+      "body": "This ranking is calculated from the real feedback given after each routed query — not a generic benchmark. \"Accuracy\" is the share of rated responses scoring 4 stars or higher; \"F1 Score\" weighs that by how many ratings a model has received, so a handful of ratings can't skew the result. Use it to decide whether a pricier model is worth it, or whether a cheaper one already does the job."
+    }
+  },
+  "settings": {
+    "profile": {
+      "title": "Profile",
+      "nameLabel": "Display name",
+      "namePlaceholder": "What should we call you?",
+      "changePhoto": "Change photo",
+      "removePhoto": "Remove photo",
+      "photoHint": "PNG or JPG. The image is resized automatically.",
+      "photoError": "Couldn't process that image. Try a different file."
+    },
+    "language": {
+      "title": "Language",
+      "description": "Choose the interface language."
+    }
+  }
+}

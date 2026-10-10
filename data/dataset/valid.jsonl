@@ -1,0 +1,404 @@
+{"query": "Help me what is the capital of italy?", "category": "facts", "label": "EASY"}
+{"query": "Please What is a vector?", "category": "math", "label": "EASY"}
+{"query": "Tell me about write a story about a necklace that shows the future", "category": "creative", "label": "HARD"}
+{"query": "Tell me about write a story about a mirror that shows alternate realities", "category": "creative", "label": "HARD"}
+{"query": "I need to know: What is the capital of Cuba?", "category": "facts", "label": "EASY"}
+{"query": "Tell me about can art change the world?", "category": "trick", "label": "HARD"}
+{"query": "Tell me about write a poem about a bird", "category": "creative", "label": "HARD"}
+{"query": "I need to know: How do I switch careers?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Help me write a story about a ring that grants invisibility", "category": "creative", "label": "HARD"}
+{"query": "Can you tell me write a story about a ring that grants invisibility?", "category": "creative", "label": "HARD"}
+{"query": "Write a story about a spaceship journey", "category": "creative", "label": "HARD"}
+{"query": "I need to know: What is happiness?", "category": "trick", "label": "MEDIUM"}
+{"query": "Please Calculate 144 divided by 12", "category": "math", "label": "EASY"}
+{"query": "Explain what is the sound of one hand clapping?", "category": "trick", "label": "HARD"}
+{"query": "Please What is the largest lake in the world?", "category": "facts", "label": "EASY"}
+{"query": "What is 100 - 37?", "category": "math", "label": "EASY"}
+{"query": "Tell me about can a machine have feelings?", "category": "trick", "label": "MEDIUM"}
+{"query": "Can you tell me is equality possible??", "category": "trick", "label": "EASY"}
+{"query": "Help me what is the longest river in south america?", "category": "facts", "label": "EASY"}
+{"query": "I need to know: How do I become a manager?", "category": "realistic", "label": "MEDIUM"}
+{"query": "I need to know: What's the best way to learn data visualization?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Please Can you imagine a color you've never seen?", "category": "trick", "label": "HARD"}
+{"query": "I need to know: What is the highest waterfall in the world?", "category": "facts", "label": "EASY"}
+{"query": "Please Tell a story about a dragon", "category": "creative", "label": "HARD"}
+{"query": "Please How do I take care of my emotional health?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Please Write a story about a desert that hides a secret", "category": "creative", "label": "HARD"}
+{"query": "Tell me about write a function to generate fibonacci sequence", "category": "coding", "label": "MEDIUM"}
+{"query": "What is 25% of 80?", "category": "math", "label": "EASY"}
+{"query": "Explain how do i let go of control?", "category": "emotional", "label": "MEDIUM"}
+{"query": "What is log base 10 of 100?", "category": "math", "label": "EASY"}
+{"query": "Can you tell me write a python function to implement a thread pool?", "category": "coding", "label": "HARD"}
+{"query": "I need to know: What is 11 * 11?", "category": "math", "label": "EASY"}
+{"query": "Help me how do i read a file in javascript?", "category": "coding", "label": "MEDIUM"}
+{"query": "Explain what is the integral of 1/x?", "category": "math", "label": "EASY"}
+{"query": "Please How do I maintain hope?", "category": "emotional", "label": "HARD"}
+{"query": "What is the meaning of freedom?", "category": "trick", "label": "MEDIUM"}
+{"query": "I need to know: How do I find purpose in life?", "category": "emotional", "label": "MEDIUM"}
+{"query": "I need to know: How do I write a cover letter?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Please How do I create a list in JavaScript?", "category": "coding", "label": "EASY"}
+{"query": "Help me is life predetermined?", "category": "trick", "label": "MEDIUM"}
+{"query": "I need to know: Write a haiku about summer", "category": "creative", "label": "HARD"}
+{"query": "Explain what should i expect in a job interview?", "category": "realistic", "label": "MEDIUM"}
+{"query": "I need to know: What is the nature of risk?", "category": "trick", "label": "MEDIUM"}
+{"query": "Can you tell me what is the largest continent??", "category": "facts", "label": "EASY"}
+{"query": "Can you tell me how do i study for exams??", "category": "realistic", "label": "MEDIUM"}
+{"query": "Tell me about write a function to find the second largest number", "category": "coding", "label": "MEDIUM"}
+{"query": "Can you tell me how do i ask for a raise??", "category": "realistic", "label": "MEDIUM"}
+{"query": "Can you tell me how do i move to a new city??", "category": "realistic", "label": "MEDIUM"}
+{"query": "Help me can creativity be taught?", "category": "trick", "label": "MEDIUM"}
+{"query": "Explain what is the largest country in south america?", "category": "facts", "label": "EASY"}
+{"query": "Tell me about create a dialogue between a robot and a human", "category": "creative", "label": "HARD"}
+{"query": "I need to know: Write a Python function to sort a list", "category": "coding", "label": "MEDIUM"}
+{"query": "Please How do I homeschool my kids?", "category": "realistic", "label": "MEDIUM"}
+{"query": "I need to know: How do I build self-confidence?", "category": "emotional", "label": "MEDIUM"}
+{"query": "I need to know: How do I build better relationships?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Write a story about a clock that stops time for one person", "category": "creative", "label": "HARD"}
+{"query": "Help me what is the meaning of success?", "category": "trick", "label": "MEDIUM"}
+{"query": "Please What is 6 * 6?", "category": "math", "label": "EASY"}
+{"query": "Can you tell me what is the difference between a stack and a queue??", "category": "coding", "label": "MEDIUM"}
+{"query": "Write a Python function to implement a Fenwick tree", "category": "coding", "label": "HARD"}
+{"query": "What is the capital of India?", "category": "facts", "label": "EASY"}
+{"query": "Explain what is the capital of norway?", "category": "facts", "label": "EASY"}
+{"query": "Help me what is 2^3?", "category": "math", "label": "EASY"}
+{"query": "Can you tell me how do i plan for retirement??", "category": "realistic", "label": "MEDIUM"}
+{"query": "Tell me about can a society function without rules?", "category": "trick", "label": "MEDIUM"}
+{"query": "Explain how do i improve my communication skills?", "category": "realistic", "label": "MEDIUM"}
+{"query": "I need to know: What is freedom?", "category": "trick", "label": "MEDIUM"}
+{"query": "What is kindness?", "category": "trick", "label": "EASY"}
+{"query": "Help me should i trust my intuition?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Can you tell me do you think humans are good??", "category": "trick", "label": "HARD"}
+{"query": "Help me what is the capital of south korea?", "category": "facts", "label": "EASY"}
+{"query": "Can you tell me how do i read a file in javascript??", "category": "coding", "label": "MEDIUM"}
+{"query": "Please What is the difference between a class and an object?", "category": "coding", "label": "MEDIUM"}
+{"query": "Help me what is the longest river in europe?", "category": "facts", "label": "EASY"}
+{"query": "Help me can you imagine a color you've never seen?", "category": "trick", "label": "HARD"}
+{"query": "Can you tell me how do i find purpose in life??", "category": "emotional", "label": "HARD"}
+{"query": "Help me how do i find a mentor?", "category": "realistic", "label": "MEDIUM"}
+{"query": "I need to know: Write a story about a ring that grants invisibility", "category": "creative", "label": "HARD"}
+{"query": "Help me write a poem about a flower", "category": "creative", "label": "HARD"}
+{"query": "Explain how do i find a mentor?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Please What is the sum of the first 10 squares?", "category": "math", "label": "EASY"}
+{"query": "Explain what is the circumference of a circle with radius 3?", "category": "math", "label": "EASY"}
+{"query": "Please Can we communicate with aliens?", "category": "trick", "label": "EASY"}
+{"query": "Tell me about write a story about a robot who dreams of being human", "category": "creative", "label": "HARD"}
+{"query": "Can you tell me how do i connect to a database in python??", "category": "coding", "label": "MEDIUM"}
+{"query": "Can you tell me how do i write a business plan??", "category": "realistic", "label": "MEDIUM"}
+{"query": "Can you tell me what is the capital of canada??", "category": "facts", "label": "EASY"}
+{"query": "Please What's the best way to learn data visualization?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Explain what is the capital of switzerland?", "category": "facts", "label": "EASY"}
+{"query": "Write a story about a unicorn", "category": "creative", "label": "HARD"}
+{"query": "Please Write a haiku about spring", "category": "creative", "label": "HARD"}
+{"query": "Help me what is the formula for the area of a circle?", "category": "math", "label": "EASY"}
+{"query": "Explain what is the meaning of hope?", "category": "trick", "label": "MEDIUM"}
+{"query": "I need to know: How do I find inner peace?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Help me can money buy happiness?", "category": "trick", "label": "MEDIUM"}
+{"query": "Please What is 8 * 7?", "category": "math", "label": "EASY"}
+{"query": "Can we predict the future?", "category": "trick", "label": "MEDIUM"}
+{"query": "What is 40 / 8?", "category": "math", "label": "EASY"}
+{"query": "Can you tell me create a poem about the stars?", "category": "creative", "label": "HARD"}
+{"query": "Can you tell me what is 100 - 37??", "category": "math", "label": "EASY"}
+{"query": "Tell me about write a python function to implement a state machine", "category": "coding", "label": "MEDIUM"}
+{"query": "Can you tell me what is the capital of thailand??", "category": "facts", "label": "EASY"}
+{"query": "Please What is 4 + 7?", "category": "math", "label": "EASY"}
+{"query": "Help me what is 2 to the power of 10?", "category": "math", "label": "EASY"}
+{"query": "I need to know: How do I find a therapist?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Tell me about write a python function to implement dijkstra's algorithm", "category": "coding", "label": "HARD"}
+{"query": "Write a story about a time traveler", "category": "creative", "label": "HARD"}
+{"query": "What is the Laplace transform?", "category": "math", "label": "EASY"}
+{"query": "I need to know: Write a Python function to implement Dijkstra's algorithm", "category": "coding", "label": "HARD"}
+{"query": "Please What is 9 * 9?", "category": "math", "label": "EASY"}
+{"query": "Explain how do i deal with uncertainty?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Explain what is 2 * 2 * 2?", "category": "math", "label": "EASY"}
+{"query": "Please Create a character profile for a fantasy hero", "category": "creative", "label": "HARD"}
+{"query": "Can you tell me create a dialogue between a robot and a human?", "category": "creative", "label": "HARD"}
+{"query": "I need to know: What is the difference between SQL and NoSQL?", "category": "coding", "label": "MEDIUM"}
+{"query": "Can you tell me how do i build a portfolio??", "category": "realistic", "label": "MEDIUM"}
+{"query": "Can you tell me what is the y-intercept of y = x^2??", "category": "math", "label": "EASY"}
+{"query": "Can we control our dreams?", "category": "trick", "label": "MEDIUM"}
+{"query": "What's the best way to study for exams?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Help me what is art?", "category": "trick", "label": "EASY"}
+{"query": "Can you tell me how do i go back to school??", "category": "realistic", "label": "MEDIUM"}
+{"query": "I need to know: What is the capital of Sweden?", "category": "facts", "label": "EASY"}
+{"query": "Please What is time?", "category": "trick", "label": "EASY"}
+{"query": "Explain how do i build self-esteem?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Explain what is the capital of laos?", "category": "facts", "label": "EASY"}
+{"query": "Can you tell me what is the largest species of shark??", "category": "facts", "label": "EASY"}
+{"query": "Help me what is the capital of chile?", "category": "facts", "label": "EASY"}
+{"query": "Can you tell me write a story about a mirror that shows alternate realities?", "category": "creative", "label": "HARD"}
+{"query": "I need to know: Write a story about an island that appears only once a year", "category": "creative", "label": "HARD"}
+{"query": "What is the cube root of 125?", "category": "math", "label": "EASY"}
+{"query": "I need to know: What is the largest country in Asia?", "category": "facts", "label": "EASY"}
+{"query": "Help me can art change the world?", "category": "trick", "label": "HARD"}
+{"query": "Write a Python function to implement a genetic algorithm", "category": "coding", "label": "HARD"}
+{"query": "I need to know: What is the meaning of existence?", "category": "trick", "label": "HARD"}
+{"query": "Can you tell me what is 5 choose 2??", "category": "math", "label": "EASY"}
+{"query": "Help me create a haiku about the desert", "category": "creative", "label": "HARD"}
+{"query": "Explain what is the largest lake in the world?", "category": "facts", "label": "EASY"}
+{"query": "Can you tell me what is the integral of 1/x??", "category": "math", "label": "EASY"}
+{"query": "Please How do I prepare for a presentation?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Please What is the capital of Germany?", "category": "facts", "label": "EASY"}
+{"query": "I need to know: How do I use React hooks?", "category": "coding", "label": "MEDIUM"}
+{"query": "Help me what is a json object?", "category": "coding", "label": "EASY"}
+{"query": "Tell me about write a story about a pair of shoes that can walk anywhere", "category": "creative", "label": "HARD"}
+{"query": "I need to know: What is the least common multiple of 4 and 6?", "category": "math", "label": "EASY"}
+{"query": "Can you tell me write a story about a photo that changes?", "category": "creative", "label": "HARD"}
+{"query": "Can you tell me what is 3^2??", "category": "math", "label": "EASY"}
+{"query": "How do I forgive someone who hurt me?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Explain what's the best way to learn data visualization?", "category": "realistic", "label": "MEDIUM"}
+{"query": "I need to know: Write a story about a book that writes itself", "category": "creative", "label": "HARD"}
+{"query": "Please Write a function to find the factorial of a number", "category": "coding", "label": "MEDIUM"}
+{"query": "I need to know: How do I plan a family vacation?", "category": "realistic", "label": "MEDIUM"}
+{"query": "I need to know: How do I lead a meeting?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Please Are we living in a simulation?", "category": "trick", "label": "MEDIUM"}
+{"query": "Please Write a story about a friendly ghost", "category": "creative", "label": "HARD"}
+{"query": "I need to know: What is 14 * 2?", "category": "math", "label": "EASY"}
+{"query": "Please Create a poem about a lost city", "category": "creative", "label": "HARD"}
+{"query": "Help me what should i do if i feel angry?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Explain how do i deal with depression?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Explain how do i stay positive during hard times?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Help me are we living in a simulation?", "category": "trick", "label": "HARD"}
+{"query": "Tell me about should i follow my passion?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Please What is a SQL database?", "category": "coding", "label": "EASY"}
+{"query": "Can you tell me what is 10 + 15??", "category": "math", "label": "EASY"}
+{"query": "I need to know: What's the best way to learn SQL?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Can you tell me how do i find happiness??", "category": "emotional", "label": "MEDIUM"}
+{"query": "Help me write a python function to implement a linked list", "category": "coding", "label": "MEDIUM"}
+{"query": "Please What is 7 * 8?", "category": "math", "label": "EASY"}
+{"query": "How do I find funding for my startup?", "category": "realistic", "label": "MEDIUM"}
+{"query": "What is the greatest common divisor of 12 and 18?", "category": "math", "label": "EASY"}
+{"query": "Explain how do i hire employees?", "category": "realistic", "label": "MEDIUM"}
+{"query": "I need to know: Write a story about a key that opens any lock", "category": "creative", "label": "HARD"}
+{"query": "Can you tell me what is the cube root of 125??", "category": "math", "label": "EASY"}
+{"query": "Can you tell me what is the capital of japan??", "category": "facts", "label": "EASY"}
+{"query": "I need to know: Write a story about a song that brings memories back", "category": "creative", "label": "HARD"}
+{"query": "Can you tell me does free will exist??", "category": "trick", "label": "HARD"}
+{"query": "I need to know: How do I change careers?", "category": "realistic", "label": "MEDIUM"}
+{"query": "I need to know: How do I go back to school?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Tell me about write a python function to implement a neural network", "category": "coding", "label": "MEDIUM"}
+{"query": "Explain how do i manage my time effectively?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Can you tell me write a python function to implement a b-tree?", "category": "coding", "label": "HARD"}
+{"query": "I need to know: How do I develop a growth mindset?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Explain how do i handle rejection?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Help me write a python function to implement a factory pattern", "category": "coding", "label": "HARD"}
+{"query": "Can you tell me what is the difference between humans and machines??", "category": "trick", "label": "MEDIUM"}
+{"query": "I need to know: How do I write a comment in Python?", "category": "coding", "label": "EASY"}
+{"query": "What is the nature of trust?", "category": "trick", "label": "HARD"}
+{"query": "I need to know: How do I become a better problem solver?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Help me what is the longest bridge in the world?", "category": "facts", "label": "EASY"}
+{"query": "Write a story about a song that brings memories back", "category": "creative", "label": "HARD"}
+{"query": "Explain what's the best way to learn deep learning?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Tell me about write a poem about love", "category": "creative", "label": "HARD"}
+{"query": "Can you tell me write a story about a time traveler who meets their younger self?", "category": "creative", "label": "HARD"}
+{"query": "Help me what happens after death?", "category": "trick", "label": "HARD"}
+{"query": "Help me write a story about a ghost who haunts a library", "category": "creative", "label": "HARD"}
+{"query": "Can you tell me what is the square root of 256??", "category": "math", "label": "EASY"}
+{"query": "Explain what's the best way to network?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Help me what is the smallest country in the world?", "category": "facts", "label": "EASY"}
+{"query": "Tell me about can you prove you exist?", "category": "trick", "label": "MEDIUM"}
+{"query": "Please How do I stay motivated?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Explain how do i publish a paper?", "category": "realistic", "label": "MEDIUM"}
+{"query": "I need to know: How do I plan a funeral?", "category": "realistic", "label": "MEDIUM"}
+{"query": "I need to know: Write a Python function to implement a Bloom filter", "category": "coding", "label": "MEDIUM"}
+{"query": "Tell me about write a story about a candle that never burns out", "category": "creative", "label": "HARD"}
+{"query": "Write a poem about the moon", "category": "creative", "label": "HARD"}
+{"query": "I need to know: Write a story about a river that grants wishes", "category": "creative", "label": "HARD"}
+{"query": "I need to know: What is 1/4 divided by 1/2?", "category": "math", "label": "EASY"}
+{"query": "What is the limit of human knowledge?", "category": "trick", "label": "HARD"}
+{"query": "Please What is the capital of Egypt?", "category": "facts", "label": "EASY"}
+{"query": "Can you tell me how do i debug javascript code??", "category": "coding", "label": "MEDIUM"}
+{"query": "Write a story about a ghost who haunts a library", "category": "creative", "label": "HARD"}
+{"query": "Please What is the capital of Turkey?", "category": "facts", "label": "EASY"}
+{"query": "Help me what is the perimeter of a square with side 6?", "category": "math", "label": "EASY"}
+{"query": "I need to know: Is it better to be loved or feared?", "category": "trick", "label": "MEDIUM"}
+{"query": "Explain what is the fourier transform?", "category": "math", "label": "MEDIUM"}
+{"query": "I need to know: Tell a story about a magical animal", "category": "creative", "label": "HARD"}
+{"query": "Can you tell me what is 10! (10 factorial)??", "category": "math", "label": "EASY"}
+{"query": "I need to know: What projects should I build for my portfolio?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Tell me about write a python function to implement a stack", "category": "coding", "label": "MEDIUM"}
+{"query": "I need to know: What is beauty?", "category": "trick", "label": "HARD"}
+{"query": "Explain what is justice?", "category": "trick", "label": "MEDIUM"}
+{"query": "Please What is 2 * 2 * 2?", "category": "math", "label": "EASY"}
+{"query": "Write a Python function to implement a queue", "category": "coding", "label": "MEDIUM"}
+{"query": "Can you tell me can art change the world??", "category": "trick", "label": "HARD"}
+{"query": "I need to know: What is the capital of Turkey?", "category": "facts", "label": "EASY"}
+{"query": "Tell me about write a story about a curse that turns people into animals", "category": "creative", "label": "HARD"}
+{"query": "Can you tell me what is the largest desert in the world??", "category": "facts", "label": "EASY"}
+{"query": "Please Write a Python function to implement a strategy pattern", "category": "coding", "label": "HARD"}
+{"query": "Please How many planets are in our solar system?", "category": "facts", "label": "EASY"}
+{"query": "Help me write a python function to sort a list", "category": "coding", "label": "MEDIUM"}
+{"query": "Help me is it better to be loved or feared?", "category": "trick", "label": "MEDIUM"}
+{"query": "What is 10% of 50?", "category": "math", "label": "EASY"}
+{"query": "Help me write a story about an island that appears only once a year", "category": "creative", "label": "HARD"}
+{"query": "How do I use a for loop in Python?", "category": "coding", "label": "MEDIUM"}
+{"query": "Help me how do i become a better leader?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Help me what is the derivative of x^2?", "category": "math", "label": "EASY"}
+{"query": "Please What is CSS specificity?", "category": "coding", "label": "EASY"}
+{"query": "Explain what is the largest national park in the world?", "category": "facts", "label": "EASY"}
+{"query": "Should I follow my passion?", "category": "emotional", "label": "MEDIUM"}
+{"query": "I need to know: What is time?", "category": "trick", "label": "EASY"}
+{"query": "Please Write a Python function to implement binary search", "category": "coding", "label": "MEDIUM"}
+{"query": "Help me can we ever truly know ourselves?", "category": "trick", "label": "HARD"}
+{"query": "Please Can a machine experience love?", "category": "trick", "label": "MEDIUM"}
+{"query": "Write a Python function to implement merge sort", "category": "coding", "label": "HARD"}
+{"query": "Help me write a story about a star that falls to earth", "category": "creative", "label": "HARD"}
+{"query": "Please Write a poem about love", "category": "creative", "label": "HARD"}
+{"query": "Help me what is the square root of 81?", "category": "math", "label": "EASY"}
+{"query": "Can you tell me what is a prime number??", "category": "math", "label": "EASY"}
+{"query": "I need to know: Write a story about a storm that brings people together", "category": "creative", "label": "HARD"}
+{"query": "Please Write a poem about a dream", "category": "creative", "label": "HARD"}
+{"query": "Explain how do i write a thesis?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Tell me about create a haiku about the desert", "category": "creative", "label": "HARD"}
+{"query": "I need to know: What is a web API?", "category": "coding", "label": "EASY"}
+{"query": "Can you tell me what certifications are valuable??", "category": "realistic", "label": "MEDIUM"}
+{"query": "Help me write a python function to implement a min-max heap", "category": "coding", "label": "HARD"}
+{"query": "Can you tell me can we ever be truly honest??", "category": "trick", "label": "HARD"}
+{"query": "Help me can science explain everything?", "category": "trick", "label": "MEDIUM"}
+{"query": "What is the purpose of art?", "category": "trick", "label": "HARD"}
+{"query": "Explain how do i prepare for a coding interview?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Please What is the capital of Brazil?", "category": "facts", "label": "EASY"}
+{"query": "What is the longest river in South America?", "category": "facts", "label": "EASY"}
+{"query": "Explain how do i ask for help?", "category": "emotional", "label": "MEDIUM"}
+{"query": "What is the capital of Afghanistan?", "category": "facts", "label": "EASY"}
+{"query": "Can you tell me is there a universal truth??", "category": "trick", "label": "MEDIUM"}
+{"query": "Can you tell me what is the golden ratio??", "category": "math", "label": "EASY"}
+{"query": "Explain how do i learn new skills?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Please What is the nature of trust?", "category": "trick", "label": "HARD"}
+{"query": "What is the largest country in Asia?", "category": "facts", "label": "EASY"}
+{"query": "Can you tell me what is 13 * 3??", "category": "math", "label": "EASY"}
+{"query": "Tell me about write a poem about the moon", "category": "creative", "label": "HARD"}
+{"query": "Help me can a machine have feelings?", "category": "trick", "label": "MEDIUM"}
+{"query": "Please Should I trust someone who betrayed me?", "category": "emotional", "label": "HARD"}
+{"query": "I need to know: How do I overcome social anxiety?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Help me what is 8 * 7?", "category": "math", "label": "EASY"}
+{"query": "How do I overcome fear of success?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Please Create a poem about the stars", "category": "creative", "label": "HARD"}
+{"query": "Can you tell me what is 5 + 5??", "category": "math", "label": "EASY"}
+{"query": "Tell me about write a story about a fish that speaks in riddles", "category": "creative", "label": "HARD"}
+{"query": "I need to know: Write a story about a candle that never burns out", "category": "creative", "label": "HARD"}
+{"query": "Please How do I stay calm under pressure?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Please How do I find happiness?", "category": "emotional", "label": "HARD"}
+{"query": "Please What is the capital of Nigeria?", "category": "facts", "label": "EASY"}
+{"query": "Help me what is the largest national park in the world?", "category": "facts", "label": "EASY"}
+{"query": "Can you tell me what is a matrix??", "category": "math", "label": "EASY"}
+{"query": "Explain what is the capital of argentina?", "category": "facts", "label": "EASY"}
+{"query": "Help me write a python function to implement a b-tree", "category": "coding", "label": "HARD"}
+{"query": "Explain how do i find customers?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Can you tell me write a story about a mermaid?", "category": "creative", "label": "HARD"}
+{"query": "Do you believe in aliens?", "category": "trick", "label": "EASY"}
+{"query": "I need to know: What should I expect in a job interview?", "category": "realistic", "label": "MEDIUM"}
+{"query": "I need to know: What is the population of China?", "category": "facts", "label": "EASY"}
+{"query": "Write a story about a magical tree", "category": "creative", "label": "HARD"}
+{"query": "Tell me about write a story about a clock that stops time for one person", "category": "creative", "label": "HARD"}
+{"query": "I need to know: What is 1/2 + 1/3?", "category": "math", "label": "EASY"}
+{"query": "Explain what is the fastest bird?", "category": "facts", "label": "EASY"}
+{"query": "Please Write a Python function to implement a Fibonacci heap", "category": "coding", "label": "HARD"}
+{"query": "Help me write a python function to implement a neural network", "category": "coding", "label": "HARD"}
+{"query": "Explain what is 4 + 7?", "category": "math", "label": "EASY"}
+{"query": "Please Write a Python function to implement a suffix array", "category": "coding", "label": "MEDIUM"}
+{"query": "I need to know: What is the capital of Morocco?", "category": "facts", "label": "EASY"}
+{"query": "Please How do I prepare for a job interview?", "category": "realistic", "label": "MEDIUM"}
+{"query": "What is the capital of the Philippines?", "category": "facts", "label": "EASY"}
+{"query": "Can you tell me write a poem about the moon?", "category": "creative", "label": "HARD"}
+{"query": "I need to know: What is the capital of Austria?", "category": "facts", "label": "EASY"}
+{"query": "What is the highest mountain in Europe?", "category": "facts", "label": "EASY"}
+{"query": "I need to know: How do I deal with pressure?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Tell me about if a tree falls in a forest and no one hears it, does it make a sound?", "category": "trick", "label": "HARD"}
+{"query": "What is the population of China?", "category": "facts", "label": "EASY"}
+{"query": "Why is the sky blue? (explain simply)", "category": "trick", "label": "EASY"}
+{"query": "Please How do I develop empathy?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Help me write a python function to implement a fibonacci heap", "category": "coding", "label": "HARD"}
+{"query": "I need to know: What's the best way to network?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Please How do I plan a funeral?", "category": "realistic", "label": "MEDIUM"}
+{"query": "How do I maintain long-distance friendships?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Help me write a function to calculate the sum of an array", "category": "coding", "label": "MEDIUM"}
+{"query": "I need to know: What is the future of humanity?", "category": "trick", "label": "HARD"}
+{"query": "Help me write a haiku about winter", "category": "creative", "label": "HARD"}
+{"query": "Help me how do i find joy in daily life?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Please What is the difference between a list and a tuple?", "category": "coding", "label": "EASY"}
+{"query": "I need to know: Create a haiku about the moon", "category": "creative", "label": "HARD"}
+{"query": "Tell me about write a story about a map that shows hidden places", "category": "creative", "label": "HARD"}
+{"query": "I need to know: Write a short story about a magical forest", "category": "creative", "label": "HARD"}
+{"query": "Please What is the capital of Italy?", "category": "facts", "label": "EASY"}
+{"query": "Can you tell me what is 0.5 as a fraction??", "category": "math", "label": "EASY"}
+{"query": "Please What is 3^2?", "category": "math", "label": "EASY"}
+{"query": "Help me what is the capital of indonesia?", "category": "facts", "label": "EASY"}
+{"query": "Can you tell me what is the capital of australia??", "category": "facts", "label": "EASY"}
+{"query": "What is the sum of the first 10 odd numbers?", "category": "math", "label": "EASY"}
+{"query": "Help me how do i find courage?", "category": "emotional", "label": "HARD"}
+{"query": "Can you tell me what is the meaning of freedom??", "category": "trick", "label": "EASY"}
+{"query": "Please What is the limit of human knowledge?", "category": "trick", "label": "HARD"}
+{"query": "Can you tell me write a python function to implement a context manager?", "category": "coding", "label": "MEDIUM"}
+{"query": "Write a Python function to implement a command pattern", "category": "coding", "label": "HARD"}
+{"query": "Can you tell me how do i build resilience??", "category": "emotional", "label": "MEDIUM"}
+{"query": "How do I stay motivated?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Help me what is the taylor series for e^x?", "category": "math", "label": "EASY"}
+{"query": "Tell me about write a function to check if a number is prime", "category": "coding", "label": "MEDIUM"}
+{"query": "Please What is the sound of one hand clapping?", "category": "trick", "label": "HARD"}
+{"query": "I need to know: How do I hire employees?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Can you tell me what is a json object??", "category": "coding", "label": "EASY"}
+{"query": "What is 1/4 divided by 1/2?", "category": "math", "label": "EASY"}
+{"query": "I need to know: What certifications are valuable?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Write a story about a mirror that shows alternate realities", "category": "creative", "label": "HARD"}
+{"query": "I need to know: What is 15 * 2?", "category": "math", "label": "EASY"}
+{"query": "Help me how do i deal with depression?", "category": "emotional", "label": "MEDIUM"}
+{"query": "I need to know: Create a haiku about the desert", "category": "creative", "label": "HARD"}
+{"query": "Write a Python function to solve the N-Queens problem", "category": "coding", "label": "HARD"}
+{"query": "Explain how do i become more patient?", "category": "emotional", "label": "MEDIUM"}
+{"query": "I need to know: How do I deal with feeling overwhelmed?", "category": "emotional", "label": "MEDIUM"}
+{"query": "How do I deal with loss?", "category": "emotional", "label": "HARD"}
+{"query": "How do I read a file in JavaScript?", "category": "coding", "label": "MEDIUM"}
+{"query": "Please Do you believe in aliens?", "category": "trick", "label": "EASY"}
+{"query": "Can you tell me write a function to generate fibonacci sequence?", "category": "coding", "label": "MEDIUM"}
+{"query": "Explain how do i install a python package?", "category": "coding", "label": "EASY"}
+{"query": "Tell me about should i take a risk?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Can you tell me write a story about a garden that blooms in winter?", "category": "creative", "label": "HARD"}
+{"query": "Please How do I plan for retirement?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Help me what is the capital of canada?", "category": "facts", "label": "EASY"}
+{"query": "What is the fastest animal on land?", "category": "facts", "label": "EASY"}
+{"query": "Tell me about write a poem about a rainbow", "category": "creative", "label": "HARD"}
+{"query": "Can you tell me should i confront someone about their behavior??", "category": "emotional", "label": "MEDIUM"}
+{"query": "I need to know: Can art change the world?", "category": "trick", "label": "HARD"}
+{"query": "I need to know: What is the capital of Jamaica?", "category": "facts", "label": "EASY"}
+{"query": "Help me what is the longest river in the world?", "category": "facts", "label": "EASY"}
+{"query": "How do I deal with depression?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Write a story about a letter that was never sent", "category": "creative", "label": "HARD"}
+{"query": "Please What is 2 to the power of 10?", "category": "math", "label": "EASY"}
+{"query": "Please Can machines have feelings?", "category": "trick", "label": "MEDIUM"}
+{"query": "I need to know: How do I set meaningful goals?", "category": "emotional", "label": "MEDIUM"}
+{"query": "Help me write a poem about a rainbow", "category": "creative", "label": "HARD"}
+{"query": "Can you tell me write a python function to implement bfs traversal?", "category": "coding", "label": "MEDIUM"}
+{"query": "I need to know: How do I ask for a raise?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Please Write a haiku about autumn", "category": "creative", "label": "HARD"}
+{"query": "Please What is courage?", "category": "trick", "label": "EASY"}
+{"query": "What is ln(e)?", "category": "math", "label": "EASY"}
+{"query": "Explain what is the capital of puerto rico?", "category": "facts", "label": "EASY"}
+{"query": "I need to know: Write a Python function to implement a suffix tree", "category": "coding", "label": "HARD"}
+{"query": "Explain what is the capital of bangladesh?", "category": "facts", "label": "EASY"}
+{"query": "Explain what is the largest lake in africa?", "category": "facts", "label": "EASY"}
+{"query": "What is a prime number?", "category": "math", "label": "EASY"}
+{"query": "What is 10 * 10?", "category": "math", "label": "EASY"}
+{"query": "Help me write a python function to implement a hash map", "category": "coding", "label": "MEDIUM"}
+{"query": "Help me how do i ask for feedback?", "category": "realistic", "label": "MEDIUM"}
+{"query": "Tell me about write a haiku about winter", "category": "creative", "label": "HARD"}
+{"query": "Can you tell me what is the largest national park in the world??", "category": "facts", "label": "EASY"}
+{"query": "Help me write a function to generate fibonacci sequence", "category": "coding", "label": "MEDIUM"}
+{"query": "Please What is 3 + 5?", "category": "math", "label": "EASY"}
+{"query": "Explain what is 8 * 7?", "category": "math", "label": "EASY"}
+{"query": "Can art change the world?", "category": "trick", "label": "HARD"}
+{"query": "Write a Python function to implement DFS traversal", "category": "coding", "label": "MEDIUM"}
+{"query": "Please How do I create a dictionary in Python?", "category": "coding", "label": "EASY"}
+{"query": "Can you tell me what is ln(e)??", "category": "math", "label": "EASY"}
+{"query": "What is the nature of memory?", "category": "trick", "label": "HARD"}
+{"query": "I need to know: Write a story about a chef who cooks emotions", "category": "creative", "label": "HARD"}
+{"query": "Help me what is the capital of finland?", "category": "facts", "label": "EASY"}
+{"query": "Help me how do i install a python package?", "category": "coding", "label": "EASY"}
+{"query": "Tell me about write a story about a detective who solves crimes in dreams", "category": "creative", "label": "HARD"}
+{"query": "Can you tell me write a function to find the second largest number?", "category": "coding", "label": "MEDIUM"}
+{"query": "Please Write a poem about the ocean", "category": "creative", "label": "HARD"}
+{"query": "Can you tell me write a story about a magical tree?", "category": "creative", "label": "HARD"}
+{"query": "Tell me about write a haiku about the ocean", "category": "creative", "label": "HARD"}
+{"query": "Can you tell me write a story about a gardener who grows memories?", "category": "creative", "label": "HARD"}
+{"query": "What is 2 + 2?", "category": "math", "label": "EASY"}
+{"query": "What is a SQL database?", "category": "coding", "label": "EASY"}
+{"query": "I need to know: Write a Python function to implement a B-tree", "category": "coding", "label": "HARD"}

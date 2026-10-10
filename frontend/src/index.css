@@ -1,0 +1,380 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens — semantic color scale. Dracula theme (RouteJudge dark
+ * rebrand): a real dark-mode palette anchored on the Dracula spec's named
+ * colors, not just a recolor. Components still use bg-primary-*,
+ * text-danger-*, etc. — only what those names resolve to changed. See
+ * src/styles/tokens.ts for the JS-side mirror (charts, canvas) and keep it
+ * in sync by hand when these change.
+ *
+ * IMPORTANT — `neutral` is inverted vs. a typical light-mode ramp: 50 is
+ * the darkest step (page background) and 900 is the lightest (foreground
+ * text). Every component was already written against neutral-900 for
+ * "highest-contrast text/border" and neutral-50 for "closest to the base
+ * surface" — inverting the ramp's actual lightness direction (instead of
+ * rewriting every component) makes the whole app dark-mode-correct for
+ * free, because 900 now IS the light color that reads on a dark surface.
+ */
+@theme {
+  /* Primary — Dracula Purple (#bd93f9 sits at step 300, since it's used here as a bright accent/highlight, not the deepest shade). */
+  --color-primary-50: #f4eefe;
+  --color-primary-100: #e6d6fd;
+  --color-primary-200: #d0b3fb;
+  --color-primary-300: #bd93f9;
+  --color-primary-400: #a873f0;
+  --color-primary-500: #9257e0;
+  --color-primary-600: #7c3fc9;
+  --color-primary-700: #632fa0;
+  --color-primary-800: #492277;
+  --color-primary-900: #2e1650;
+
+  /* Success — Dracula Green (#50fa7b at step 300). */
+  --color-success-50: #eafff1;
+  --color-success-100: #c8ffd9;
+  --color-success-200: #93feb4;
+  --color-success-300: #50fa7b;
+  --color-success-400: #2fe563;
+  --color-success-500: #1ec74e;
+  --color-success-600: #16a33e;
+  --color-success-700: #0f7d30;
+  --color-success-800: #0a5722;
+  --color-success-900: #063115;
+
+  /* Warning — Dracula Orange (#ffb86c at step 300); Dracula's Yellow is used nowhere in this scale, it's a free accent if a fifth hue is ever needed. */
+  --color-warning-50: #fff6ec;
+  --color-warning-100: #ffe6c7;
+  --color-warning-200: #ffd29a;
+  --color-warning-300: #ffb86c;
+  --color-warning-400: #f89f45;
+  --color-warning-500: #e8822a;
+  --color-warning-600: #c4661a;
+  --color-warning-700: #964e14;
+  --color-warning-800: #67370e;
+  --color-warning-900: #392007;
+
+  /* Danger — Dracula Red (#ff5555 at step 400, already bright enough to anchor there rather than 300). */
+  --color-danger-50: #ffefef;
+  --color-danger-100: #ffd2d2;
+  --color-danger-200: #ffa3a3;
+  --color-danger-300: #ff7373;
+  --color-danger-400: #ff5555;
+  --color-danger-500: #f23636;
+  --color-danger-600: #d61f1f;
+  --color-danger-700: #a81616;
+  --color-danger-800: #7a0f0f;
+  --color-danger-900: #4c0808;
+
+  /* Neutral — anchored on all 4 of Dracula's named neutrals: 50=Background, 100=Current Line, 400=Comment/muted, 900=Foreground. See the inversion note above. */
+  --color-neutral-50: #282a36;
+  --color-neutral-100: #44475a;
+  --color-neutral-200: #4d5066;
+  --color-neutral-300: #565a72;
+  --color-neutral-400: #6272a4;
+  --color-neutral-500: #8185a3;
+  --color-neutral-600: #a3a6bd;
+  --color-neutral-700: #c6c8d6;
+  --color-neutral-800: #e2e3ea;
+  --color-neutral-900: #f8f8f2;
+}
+
+/*
+ * Layout tokens — typography, radius, spacing. Same idea as the color
+ * layers above: name the *role*, alias it to Tailwind's default scale, so a
+ * component reaches for text-body / rounded-control / gap-tight instead of
+ * re-deciding between text-sm and text-base (or rounded-lg and rounded-xl)
+ * every time. Values are aliases, not new numbers — this doesn't change how
+ * anything currently looks, it names the scale that was already in use.
+ */
+@theme {
+  /* Pixel theme (phase 3): Pixelify Sans Variable, self-hosted via
+     @fontsource-variable/pixelify-sans (imported in main.tsx) — overriding
+     --font-sans applies it app-wide through Tailwind's preflight default, no
+     font-sans class needed anywhere. Replaces Inter as the body/UI face:
+     it reads as pixel-styled but, unlike a true bitmap font, stays legible
+     at table/form sizes — the density this app's data screens need. */
+  --font-sans: 'Pixelify Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Display face — the actual 8-bit bitmap font (Press Start 2P, single
+     weight 400, self-hosted via @fontsource/press-start-2p). Generates the
+     `font-display` utility; apply it explicitly only on headings and
+     text-stat figures, never on body copy or table cells — at those sizes
+     it stops being readable. See src/components/ui typography usages. */
+  --font-display: 'Press Start 2P', 'Pixelify Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Typography, by role rather than raw size */
+  --text-caption: var(--text-xs);                    /* meta text: footer, table headers, badges */
+  --text-caption--line-height: var(--text-xs--line-height);
+  --text-body: var(--text-sm);                       /* default UI text — the common case */
+  --text-body--line-height: var(--text-sm--line-height);
+  --text-body-lg: var(--text-base);                  /* input/select text, slightly larger body copy */
+  --text-body-lg--line-height: var(--text-base--line-height);
+  --text-heading-sm: var(--text-lg);                 /* card titles, sidebar app name */
+  --text-heading-sm--line-height: var(--text-lg--line-height);
+  --text-heading: var(--text-xl);                    /* page title, mobile */
+  --text-heading--line-height: var(--text-xl--line-height);
+  --text-heading-lg: var(--text-2xl);                /* page title, desktop */
+  --text-heading-lg--line-height: var(--text-2xl--line-height);
+  --text-stat: var(--text-3xl);                      /* big numeric figures (StatsCards, CostSavings %) */
+  --text-stat--line-height: var(--text-3xl--line-height);
+
+  /* Border radius, by role — pixel theme: hard corners everywhere. Literal
+     0 instead of an aliased Tailwind step, since "no radius" isn't a size
+     on that scale. rounded-full stays literal elsewhere (pills/avatars are
+     an intentional exception, not part of this scale). */
+  --radius-compact: 0px;  /* small controls: icon buttons, skeleton blocks */
+  --radius-control: 0px;  /* buttons, inputs, selects, nav rows */
+  --radius-surface: 0px;  /* cards, tables, panels */
+
+  /* Spacing, by role — only for values that recur as a *pattern* across
+     components, not a token for every padding number in the app */
+  --spacing-tight: 0.5rem;    /* gap-tight: icon-to-label gaps inside a control (Button, Badge) */
+  --spacing-default: 0.75rem; /* gap-default: list rows, filter rows, nav items */
+  --spacing-card: 1.5rem;         /* Card's own padding */
+  --spacing-section: 1.5rem;      /* gap between stacked sections on a page */
+
+  /* Pixel shadow — hard offset block, no blur, no spread-softening. Extending
+     Tailwind's --shadow-* namespace so `shadow-pixel*` utilities exist
+     app-wide. Fixed size steps (not tied to a component) because the offset
+     itself, not the blur radius, is what reads as "8-bit" — softening it at
+     any size would look like a normal drop shadow again.
+     Dracula theme: colored with primary (purple) instead of neutral-900 —
+     neutral-900 is now the near-white foreground, and a white shadow on a
+     dark page reads as a glow, not a shadow. Purple doubles as a CRT/neon
+     accent that fits the theme. */
+  --shadow-pixel-sm: 2px 2px 0 0 var(--color-primary-600);
+  --shadow-pixel: 4px 4px 0 0 var(--color-primary-600);
+  --shadow-pixel-lg: 6px 6px 0 0 var(--color-primary-600);
+}
+
+/*
+ * Component tokens (layer 3) — one variable per color usage, per component.
+ * Each aliases a semantic token by default, so changing --color-danger-*
+ * still cascades everywhere. Override a single line here to isolate one
+ * component (e.g. give Badge's "hard" a different red than Input's error
+ * state) without touching the semantic layer or the component's TSX.
+ */
+@theme {
+  /* Badge — Dracula theme: dark saturated bg + bright text (inverted from
+     light theme's pale-bg + dark-text) — a pale tint would look like an
+     odd bright patch on a dark card. */
+  --color-badge-easy-bg: var(--color-success-900);
+  --color-badge-easy-text: var(--color-success-300);
+  --color-badge-easy-border: var(--color-success-700);
+  --color-badge-medium-bg: var(--color-warning-900);
+  --color-badge-medium-text: var(--color-warning-300);
+  --color-badge-medium-border: var(--color-warning-700);
+  --color-badge-hard-bg: var(--color-danger-900);
+  --color-badge-hard-text: var(--color-danger-300);
+  --color-badge-hard-border: var(--color-danger-700);
+
+  /* Button */
+  --color-button-primary-bg: var(--color-primary-600);
+  --color-button-primary-bg-hover: var(--color-primary-700);
+  --color-button-primary-bg-active: var(--color-primary-800);
+  --color-button-primary-text: var(--color-white);
+  --color-button-primary-ring: var(--color-primary-500);
+
+  /* Shared pixel outline — primary/success/danger sat on border-transparent
+     before (bg color alone read as a "button"); a flat-color arcade button
+     needs a drawn edge or it disappears into the page, so all variants now
+     share this one dark outline instead of each getting their own hue. */
+  --color-button-border: var(--color-neutral-900);
+
+  /* Dracula theme: secondary was `white` (undefined on a dark page) — now a
+     surface a step above the page, escalating lighter on hover/active
+     (200/300) instead of the light-theme's escalating-darker tint, since
+     neutral-50/100 here are the two darkest steps, not the lightest. */
+  --color-button-secondary-bg: var(--color-neutral-100);
+  --color-button-secondary-bg-hover: var(--color-neutral-200);
+  --color-button-secondary-bg-active: var(--color-neutral-300);
+  --color-button-secondary-text: var(--color-neutral-700);
+  --color-button-secondary-border: var(--color-neutral-900);
+  --color-button-secondary-ring: var(--color-neutral-400);
+
+  --color-button-ghost-text: var(--color-neutral-600);
+  --color-button-ghost-bg-hover: var(--color-neutral-100);
+  --color-button-ghost-bg-active: var(--color-neutral-200);
+  --color-button-ghost-ring: var(--color-neutral-400);
+
+  --color-button-success-bg: var(--color-success-600);
+  --color-button-success-bg-hover: var(--color-success-700);
+  --color-button-success-bg-active: var(--color-success-800);
+  --color-button-success-text: var(--color-white);
+  --color-button-success-ring: var(--color-success-500);
+
+  --color-button-danger-bg: var(--color-danger-600);
+  --color-button-danger-bg-hover: var(--color-danger-700);
+  --color-button-danger-bg-active: var(--color-danger-800);
+  --color-button-danger-text: var(--color-white);
+  --color-button-danger-ring: var(--color-danger-500);
+
+  /* Card — Dracula "Current Line" as the raised-surface bg (page itself sits
+     on neutral-50 = Dracula Background, see Layout.tsx's bg-neutral-50), a
+     light hard border (neutral-900 = Foreground) so it still reads as a
+     console "window" against the darker page. */
+  --color-card-bg: var(--color-neutral-100);
+  --color-card-border: var(--color-neutral-900);
+  --color-card-title-text: var(--color-neutral-900);
+
+  /* InfoBanner — bumped a step lighter than Card's own bg (200, not 50) so it's visible as a distinct panel instead of receding to page-background darkness. */
+  --color-info-bg: var(--color-neutral-200);
+  --color-info-border: var(--color-neutral-300);
+  --color-info-icon: var(--color-neutral-500);
+  --color-info-title: var(--color-neutral-900);
+  --color-info-text: var(--color-neutral-600);
+
+  /* Spinner */
+  --color-spinner-primary: var(--color-primary-600);
+
+  /* Input — bg is a new token (Input/Select/Textarea previously hardcoded
+     literal `bg-white`, which doesn't exist as a concept on a dark page). */
+  --color-input-bg: var(--color-neutral-100);
+  --color-input-label-text: var(--color-neutral-700);
+  --color-input-text: var(--color-neutral-900);
+  --color-input-placeholder: var(--color-neutral-400);
+  --color-input-bg-disabled: var(--color-neutral-50);
+  --color-input-text-disabled: var(--color-neutral-400);
+  --color-input-border: var(--color-neutral-900);
+  --color-input-border-focus: var(--color-primary-500);
+  --color-input-ring-focus: var(--color-primary-300);
+  --color-input-border-error: var(--color-danger-400);
+  --color-input-border-error-focus: var(--color-danger-500);
+  --color-input-ring-error: var(--color-danger-300);
+  --color-input-error-text: var(--color-danger-600);
+
+  /* Table — header/row-hover/row-border bumped to 200 (one step lighter
+     than Card's neutral-100 body), not 50/100: those would equal or sit
+     *below* the surface they're meant to stand out from on a dark page. */
+  --color-table-border: var(--color-neutral-200);
+  --color-table-header-bg: var(--color-neutral-200);
+  --color-table-header-border: var(--color-neutral-300);
+  --color-table-header-text: var(--color-neutral-600);
+  --color-table-empty-text: var(--color-neutral-400);
+  --color-table-row-border: var(--color-neutral-200);
+  --color-table-row-hover-bg: var(--color-neutral-200);
+  --color-table-cell-text: var(--color-neutral-700);
+  --color-table-sort-icon: var(--color-neutral-400);
+  --color-table-sort-icon-active: var(--color-neutral-700);
+
+  --color-table-row-focus-ring: var(--color-primary-400);
+
+  /* Query detail dialog (History) — the panel itself is a Card; these cover
+     the scrim, the field labels, and the inset block holding the full prompt
+     (neutral-50, a step *below* the card, so it reads as a recessed text
+     well rather than another raised surface). */
+  --color-dialog-backdrop: var(--color-neutral-50);
+  --color-dialog-label-text: var(--color-neutral-500);
+  --color-dialog-value-text: var(--color-neutral-900);
+  --color-dialog-prompt-bg: var(--color-neutral-50);
+  --color-dialog-prompt-border: var(--color-neutral-300);
+  --color-dialog-prompt-text: var(--color-neutral-800);
+  --color-dialog-muted-text: var(--color-neutral-400);
+  --color-dialog-copied-text: var(--color-success-300);
+
+  /* Scrollbar — app-wide (see the base layer at the end of this file). Track
+     sits on the darkest step like a recessed slot; the thumb is a hard-edged
+     block that lights up purple on hover, echoing the pixel shadow accent. */
+  --color-scrollbar-track: var(--color-neutral-50);
+  --color-scrollbar-track-border: var(--color-neutral-200);
+  --color-scrollbar-thumb: var(--color-neutral-400);
+  --color-scrollbar-thumb-hover: var(--color-primary-400);
+  --color-scrollbar-thumb-active: var(--color-primary-300);
+
+  /* Skeleton — shared by any component's loading state (Table rows, stat tiles, charts) */
+  --color-skeleton-bg: var(--color-neutral-200);
+
+  /* Leaderboard — soft medal-colored row highlights for the top 3. Gold/bronze
+     borrow Tailwind's own amber/orange primitives (untouched by our custom
+     ramps above) — flipped to dark-bg/bright-text for the same reason Badge
+     was; silver bumped to neutral-200 so it doesn't collide with Card's own
+     neutral-100 background. */
+  --color-leaderboard-gold-bg: var(--color-amber-900);
+  --color-leaderboard-gold-text: var(--color-amber-300);
+  --color-leaderboard-silver-bg: var(--color-neutral-200);
+  --color-leaderboard-silver-text: var(--color-neutral-700);
+  --color-leaderboard-bronze-bg: var(--color-orange-900);
+  --color-leaderboard-bronze-text: var(--color-orange-300);
+
+  /* Avatar — was neutral-900 (dark chip on a light page); neutral-900 is
+     now the light foreground, so this became a purple brand chip instead
+     of just re-picking another neutral step. */
+  --color-avatar-bg: var(--color-primary-600);
+  --color-avatar-text: var(--color-white);
+
+  /* Sidebar */
+  --color-sidebar-bg: var(--color-neutral-100);
+  --color-sidebar-border: var(--color-neutral-200);
+  --color-sidebar-logo-bg: var(--color-primary-600);
+  --color-sidebar-logo-text: var(--color-white);
+  --color-sidebar-title-text: var(--color-neutral-900);
+  --color-sidebar-subtitle-text: var(--color-neutral-400);
+  --color-sidebar-nav-text: var(--color-neutral-500);
+  --color-sidebar-nav-text-hover: var(--color-neutral-700);
+  --color-sidebar-nav-bg-hover: var(--color-neutral-200);
+  --color-sidebar-nav-text-active: var(--color-neutral-900);
+  --color-sidebar-nav-bg-active: var(--color-neutral-300);
+  --color-sidebar-nav-accent-active: var(--color-primary-400);
+  --color-sidebar-footer-text: var(--color-neutral-400);
+  --color-sidebar-footer-border: var(--color-neutral-200);
+  /* Mobile backdrop scrim needs to stay a dark dimming overlay regardless of theme — neutral-50 is the darkest step available (≈ Dracula Background). */
+  --color-sidebar-backdrop: var(--color-neutral-50);
+
+  /* Header */
+  --color-header-bg: var(--color-neutral-100);
+  --color-header-border: var(--color-neutral-200);
+  --color-header-menu-icon: var(--color-neutral-500);
+  --color-header-menu-bg-hover: var(--color-neutral-200);
+  --color-header-title-text: var(--color-neutral-900);
+  --color-header-subtitle-text: var(--color-neutral-500);
+}
+
+/*
+ * Pixel scrollbars, app-wide. Chromium and Safari get the full treatment via
+ * ::-webkit-scrollbar (square block thumb, inset from the track by a solid
+ * border in the track's own color). Firefox has no pseudo-elements, only
+ * colors and a width keyword — and Chromium 121+ ignores the ::-webkit
+ * rules entirely once `scrollbar-color` is set — so the standard properties
+ * are applied only where ::-webkit-scrollbar isn't supported.
+ */
+@layer base {
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background-color: var(--color-scrollbar-track);
+    border-left: 2px solid var(--color-scrollbar-track-border);
+  }
+
+  ::-webkit-scrollbar-track:horizontal {
+    border-left: 0;
+    border-top: 2px solid var(--color-scrollbar-track-border);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-scrollbar-thumb);
+    border: 2px solid var(--color-scrollbar-track);
+    border-radius: 0;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-scrollbar-thumb-hover);
+  }
+
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--color-scrollbar-thumb-active);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background-color: var(--color-scrollbar-track);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
+    }
+  }
+}

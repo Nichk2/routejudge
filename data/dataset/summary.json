@@ -1,0 +1,21 @@
+{
+  "_doc": "Summary stats (label/category counts and query-length ranges) for a labeled dataset scan. Inspection only — not consumed by Modal training. May not exactly match current train_data.jsonl row counts if regenerated later.",
+  "total_examples": 2082,
+  "label_counts": {
+    "MEDIUM": 825,
+    "EASY": 772,
+    "HARD": 485
+  },
+  "category_counts": {
+    "math": 300,
+    "coding": 300,
+    "facts": 300,
+    "emotional": 300,
+    "realistic": 300,
+    "trick": 294,
+    "creative": 288
+  },
+  "avg_query_length": 41.094140249759846,
+  "max_query_length": 87,
+  "min_query_length": 12
+}

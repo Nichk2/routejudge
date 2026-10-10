@@ -1,0 +1,17 @@
+---
+description: RouteJudge backend conventions — architecture reality, RAG routing policy, change protocol
+globs: backend/**
+alwaysApply: false
+---
+
+Full context: `backend/CLAUDE.md`. This is the condensed version for inline application.
+
+- **Built in stages.** Something that looks unfinished or unwired is usually mid-build — check before "fixing" it by deleting or bypassing.
+- **Real architecture, not the target one**: `main.py` holds routes + raw `sqlite3` DB access + response assembly, all in one file. `database.py` is an intentional empty stub for a future data-access split — don't assume that split already exists.
+- **RAG is wired in** (`router.py`'s `Router.route()`, called from `main.py`'s `/route`): classifier picks the tier-default model, RAG (`rag.py`) can override it only per a tiered confidence bar — EASY needs confidence > 0.8 and ≥3 similar rated queries; MEDIUM needs > 0.6; HARD needs > 0.7 **and** a cheaper model than the default. RAG complements the classifier's content-based read with historical context — never treat one as replacing the other. Unrated similar queries are excluded from RAG's scoring entirely.
+- **`Router()`/`RAGSystem()` load a `SentenceTransformer` embedding model** — instantiate once in `main.py`'s `startup_event`, never per-request or at import time.
+- **Config** (`config.py`): env-driven settings + `MODEL_COSTS` live in `Config` — new tunables go there, not as inline literals in `main.py`.
+- **Known drift risk**: the GPT-4 flat-rate cost estimate (`0.03`/query) is hardcoded in `main.py`'s `get_stats()` *and* re-derived in the frontend (`CostSavings.tsx`) from the same constant, since `/stats` only returns the difference (`cost_saved`). Keep both in sync if either changes.
+- **API contract**: every endpoint has matching `*Request`/`*Response` Pydantic models in `models.py`; handlers always `try`/`except` into `HTTPException`, never a bare exception to the client. `RouteResponse.query_id` is `Optional[int]` — `log_query` can return `None` on a DB write failure, don't tighten this without checking the frontend's handling of that case.
+- **CORS**: `allow_origin_regex=r"http://localhost:\d+"` intentionally accepts any localhost port in dev (Vite's port shifts when 5173 is taken).
+- **Change protocol — hard rule**: never edit a file under `backend/**` without presenting the exact change and getting explicit confirmation first, even for a change the frontend clearly needs.

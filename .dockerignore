@@ -1,0 +1,24 @@
+# Training/notebook assets — not part of the serving image, and large
+# enough to blow up build context upload time if not excluded.
+venv/
+tinyllama-router-v2/
+data/
+notebooks/
+training/
+Modelfile-v2
+
+# Frontend build artifacts (frontend has its own Dockerfile + .dockerignore)
+frontend/node_modules/
+frontend/dist/
+
+# Secrets — never bake into an image; pass env vars via docker-compose instead.
+.env
+
+# Local/dev cruft
+.git/
+.ipynb_checkpoints/
+**/__pycache__/
+**/*.pyc
+*.db
+.claude/
+.cursor/

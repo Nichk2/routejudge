@@ -1,0 +1,31 @@
+# Secrets
+.env
+.env.*
+
+# Runtime data (contains real user queries)
+*.db
+
+# Python
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Local backups (hashes live in backups/*/MANIFEST.txt)
+backups/
+
+# Model weights and large binaries (keep configs, trainer_state, adapter_config)
+*.safetensors
+*.gguf
+*.pt
+*.pth
+*.bin
+tinyllama-router-v2/**/tokenizer.json
+tinyllama-router-v2/**/tokenizer.model
+
+# Experiment tracking
+wandb/
+
+# Local tool settings
+.claude/settings.local.json
+.DS_Store

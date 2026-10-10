@@ -1,0 +1,23 @@
+---
+description: RouteJudge frontend conventions — design tokens, motion, data layer, i18n, charts
+globs: frontend/**
+alwaysApply: false
+---
+
+Full context: `frontend/CLAUDE.md`. This is the condensed version for inline application.
+
+- **Built step by step.** Don't build ahead of what was asked (e.g. don't flesh out a placeholder page unless asked to).
+- **Feature folders under `pages/`**: `pages/Stats/Stats.tsx` + `pages/Stats/components/*` for anything used only by that page, with a one-line `index.ts` barrel. `components/ui/` and `components/layout/` stay global (used by more than one page). Path alias `@/` → `src/` for anything crossing out of the current page folder; same-folder imports stay relative.
+- **i18n everything.** No hardcoded display text. Add strings to `frontend/src/i18n/locales/{pt,en,zh}.json`, read via `useTranslation()`. `pt` is default/fallback. Non-component code uses the `i18next` singleton (`import i18n from 'i18next'`).
+- **3-layer color tokens** (`frontend/src/index.css`): primitive (Tailwind palette) → semantic (`primary/success/warning/danger/neutral`) → component (`--color-badge-hard-bg`, etc.). Components use **only** layer-3 classes — never a raw Tailwind color or even a semantic one directly. New colored component = new layer-3 vars first.
+- **Typography/radius/spacing tokens**, same aliasing idea, one layer: `text-caption/body/body-lg/heading-sm/heading/heading-lg/stat`, `rounded-compact/control/surface`, `gap-tight/default`, `p-card`, `gap-section`. Reach for these before a raw `text-sm`/`rounded-lg`/`gap-4` in `ui/`/`layout/` components. Don't invent a spacing role for a one-off layout gap that doesn't repeat.
+- **`ui/` components**: `forwardRef` when a DOM node might be needed, `cn()` for class merging (no external lib), variants as `Record<Variant, string>`, extend native HTML element props, export from `ui/index.ts`.
+- **Motion**: `EASE`/`DURATION`/`prefersReducedMotion()` from `lib/motion.ts`. Hover/press → `useInteractiveScale` hook. Timelines with dependencies → `useGSAP` from `@gsap/react`. **Never** let a GSAP tween set `transform` on an element whose transform is also controlled by a responsive Tailwind class (e.g. `md:translate-x-0`) without scoping it in `gsap.matchMedia()` — it wins at every breakpoint and breaks desktop layout.
+- **Data layer**: Zustand (`useAppStore`) = cross-page session state only (current query, last route, last query id) — not a cache. `useQuery`/`useMutation`/`useStats`/`useFeedback` = component-local fetch/mutate. Never fetch the same server data through both — it drifts (happened once with `stats`, since removed from the store).
+- **Charts**: load the `dataviz` skill first, always. Import ECharts only via `frontend/src/lib/echarts.ts` (tree-shaken) — never `import * as echarts from 'echarts'`. Difficulty colors use the 600-step for chart marks (not the badge's 100/300/700 tint). The danger↔success (red/green) pair fails colorblind-separation — always pair with a direct text label, never color alone.
+- **Routing**: `NAV_ITEMS` in `routes/navigation.ts` is the single source of truth for Sidebar links + Header title/subtitle. Heavy pages are `React.lazy`-loaded.
+- **Lazy loading is per-route, not per-component**: every page in `App.tsx` is already `React.lazy()`-ed — that boundary is what keeps ECharts etc. out of the main bundle. Don't split further inside a page unless it has its own genuinely optional heavy sub-feature.
+- **Skeletons, never bare spinners, for data loads**: use the shared `Skeleton` primitive (`components/ui/Skeleton.tsx`), matching the real layout's shape. A component takes its data as `T | null` and renders its own skeleton when `null` (see `StatsCards`/`DistributionChart`/`CostSavings`) — the parent page doesn't gate on one big loading flag. `Table` already supports this via `isLoading`/`skeletonRows`.
+- **UX laws in play here**: Fitts (target size), Hick (few choices — Sidebar has 5 items), Jakob (familiar patterns only), Miller 7±2 (chart color caps), Doherty ~400ms (stale-while-revalidate, no skeleton flash), Von Restorff/emphasis (highlight one series, don't rainbow), Postel (liberal in accepted errors via `ApiError`, strict in the shape components can assume).
+- **Verify before done**: `npx tsc --noEmit && npx oxlint src && npx vite build`, all clean.
+- **Backend changes**: never edit `backend/**` from a frontend task without presenting the change and getting explicit confirmation first.

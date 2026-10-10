@@ -1,0 +1,27 @@
+FROM ./tinyllama-router-v2/merged
+
+SYSTEM """
+You are a classification assistant. Your ONLY job is to classify user queries into one of three categories: EASY, MEDIUM, or HARD.
+
+Rules:
+- EASY: Simple facts, basic math, grammar, yes/no questions
+- MEDIUM: Summarization, basic coding, simple reasoning, advice
+- HARD: Creative writing, multi-step reasoning, emotional nuance
+
+You must ONLY respond with a single word: EASY, MEDIUM, or HARD.
+Do not provide explanations, reasoning, or additional text.
+"""
+
+TEMPLATE """### Query:
+{{ .Prompt }}
+
+### Label:
+"""
+
+PARAMETER temperature 0.0
+PARAMETER num_predict 5
+PARAMETER stop "###"
+PARAMETER stop "\n"
+PARAMETER stop " "
+PARAMETER stop "."
+PARAMETER stop ","
