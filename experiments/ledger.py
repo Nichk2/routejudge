@@ -5,6 +5,11 @@ Every training or evaluation run writes one JSON record to experiments/runs/.
 Each record pins the exact data (SHA-256), config, model and git commit, so
 every number on the dashboard traces back to what produced it.
 
+Why this exists: the pre-retune audit (analysis/retune_audit.md) found that
+the deployed v2 model had been trained on different files than the ones on
+disk, and nobody could tell from the artifacts. Hashing the data inside every
+run record makes that kind of mismatch visible immediately.
+
 Typical use from an eval script:
 
     from experiments.ledger import compute_metrics, data_ref, new_run, write_run
@@ -26,7 +31,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RUNS_DIR = ROOT / "experiments" / "runs"
 LABELS = ["EASY", "MEDIUM", "HARD"]
+# Labels are ordered tiers (cheap -> expensive model), so "too low" and
+# "too high" predictions can be told apart for the routing metrics below.
 TIER = {label: i for i, label in enumerate(LABELS)}
+# Bump when the record layout changes, so the dashboard can read old runs.
 SCHEMA_VERSION = 1
 
 
@@ -47,6 +55,8 @@ def data_ref(path) -> dict:
 
 
 def git_state() -> dict:
+    # "dirty" flags runs made with uncommitted code, whose exact code can't be
+    # recovered from the commit hash alone.
     def git(*args):
         return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     return {"commit": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain"))}
@@ -72,7 +82,10 @@ def new_run(kind: str, name: str, model: dict, config: dict = None, notes: str =
     }
 
 
+# Metrics are computed by hand instead of with scikit-learn so this module has
+# no dependencies and runs anywhere (laptop, Modal container, notebook).
 def _prf(gold, pred, label):
+    """Precision, recall and F1 for one label, treating it as one-vs-rest."""
     tp = sum(g == label and p == label for g, p in zip(gold, pred))
     fp = sum(g != label and p == label for g, p in zip(gold, pred))
     fn = sum(g == label and p != label for g, p in zip(gold, pred))
@@ -107,6 +120,8 @@ def compute_metrics(rows: list) -> dict:
     over = sum(TIER[p] > TIER[g] for g, p in zip(gold, pred))
     latencies = [r["latency_ms"] for r in rows if r.get("latency_ms") is not None]
 
+    # Per-class, per-domain and per-language numbers are the ones the old
+    # pipeline never logged; a single accuracy figure hid the category shortcut.
     metrics = {
         "n": n,
         "accuracy": round(sum(g == p for g, p in zip(gold, pred)) / n, 4),
@@ -136,7 +151,11 @@ def compute_metrics(rows: list) -> dict:
 
 
 def write_run(run: dict) -> Path:
-    """Write the record to experiments/runs/<run_id>.json; never overwrites."""
+    """Write the record to experiments/runs/<run_id>.json; never overwrites.
+
+    Append-only on purpose: a bad run stays in the history (with notes) rather
+    than being replaced, so the evolution of the project remains verifiable.
+    """
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
     path = RUNS_DIR / f"{run['run_id']}.json"
     if path.exists():
