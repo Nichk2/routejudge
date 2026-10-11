@@ -1,0 +1,267 @@
+"""
+Phase 6: fine-tune a router classifier on the v3 data, on Modal.
+
+One script, two runs, identical except for the base model (the controlled
+comparison agreed for the portfolio):
+    modal run training/train_v3.py --base tinyllama
+    modal run training/train_v3.py --base qwen3
+
+What changed versus training/modal_train.py, and why (see analysis/retune_audit.md):
+
+| old problem (audit)                                  | fix here                                              |
+|------------------------------------------------------|-------------------------------------------------------|
+| Trained on stale files left on a Modal volume        | Data is sent with the call and hashed inside the job  |
+| Loss on query + label tokens (eval_loss meaningless) | Loss on the label tokens only (prompt masked to -100) |
+| Checkpoint picked on 60 paraphrased valid rows       | Picked on macro-F1 over all 912 independent valid rows|
+| eval_accuracy never reached the logs                 | Label metrics are logged at every evaluation          |
+| Train prompt != serving prompt                       | Trains on exactly what Ollama renders for the backend |
+| 4-bit base + merge problems for Ollama               | bf16 base (small models fit easily), plain PEFT merge |
+| Unsloth / TRL API drift broke runs                   | Plain transformers Trainer + PEFT, own label masking  |
+
+eval-v1 is NEVER used for any training decision. After training, the job
+scores it once with the final model (a diagnostic). The official score is
+measured later on the Mac, through Ollama and the real backend code path.
+"""
+
+import hashlib
+import json
+import time
+from pathlib import Path
+
+import modal
+
+BASES = {
+    # Both are instruction-tuned versions, so the comparison is like-for-like.
+    "tinyllama": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    "qwen3": "Qwen/Qwen3-1.7B",
+}
+LABELS = ("EASY", "MEDIUM", "HARD")
+TIER = {label: i for i, label in enumerate(LABELS)}
+GPU = "A100-80GB"
+
+CONFIG = {
+    "lora_r": 16, "lora_alpha": 32, "lora_dropout": 0.05,
+    "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+    "learning_rate": 2e-4, "lr_scheduler": "cosine", "warmup_ratio": 0.03,
+    "epochs": 3, "batch_size": 16, "grad_accum": 2,      # effective batch 32
+    "max_query_tokens": 512,  # long pasted queries are cut; the start carries the request
+    "eval_every_steps": 100, "seed": 42,
+    "select_by": "eval_macro_f1",  # balances classes, so HARD recall can't be sacrificed
+}
+
+
+def build_prompt(query: str) -> str:
+    """
+    Exactly the text Ollama renders today: Modelfile TEMPLATE
+    "### Query:\\n{{ .Prompt }}\\n\\n### Label:\\n" filled with the backend's
+    user message "<query>\\n{query}\\n</query>" (the system prompt is dropped by
+    that template). Training on the serving format removes the train/serve
+    mismatch the audit found.
+    """
+    return f"### Query:\n<query>\n{query}\n</query>\n\n### Label:\n"
+
+
+image = modal.Image.debian_slim(python_version="3.12").pip_install(
+    "torch", "transformers", "peft", "accelerate", "datasets", "safetensors")
+models_vol = modal.Volume.from_name("routejudge-models-v3", create_if_missing=True)
+hf_cache = modal.Volume.from_name("routejudge-hf-cache", create_if_missing=True)
+app = modal.App("routejudge-train-v3", image=image)
+
+
+@app.function(gpu=GPU, timeout=90 * 60,
+              volumes={"/models": models_vol, "/root/.cache/huggingface": hf_cache})
+def train(base_key: str, run_name: str, train_rows: list, valid_rows: list, eval_rows: list) -> dict:
+    import re
+
+    import torch
+    import transformers
+    import peft
+    from peft import LoraConfig, get_peft_model
+    from transformers import (AutoModelForCausalLM, AutoTokenizer, DataCollatorForSeq2Seq,
+                              Trainer, TrainingArguments)
+    from datasets import Dataset
+
+    t0 = time.time()
+    torch.manual_seed(CONFIG["seed"])
+    base = BASES[base_key]
+
+    def digest(rows):
+        return hashlib.sha256(json.dumps(rows, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+    tok = AutoTokenizer.from_pretrained(base)
+    if tok.pad_token is None:
+        tok.pad_token = tok.eos_token
+
+    def cut(query):
+        ids = tok(query, add_special_tokens=False)["input_ids"]
+        return query if len(ids) <= CONFIG["max_query_tokens"] else tok.decode(ids[:CONFIG["max_query_tokens"]])
+
+    # ---- Tokenize with the prompt masked: loss only on "LABEL<eos>" ----
+    def encode(row):
+        prompt = build_prompt(cut(row["query"]))
+        prompt_ids = tok(prompt)["input_ids"]
+        full_ids = tok(prompt + row["label"])["input_ids"] + [tok.eos_token_id]
+        # The prompt ends with a newline, so its tokens are a prefix of the full
+        # sequence; checking it guards against a tokenizer merging across the
+        # boundary, which would silently shift the mask.
+        assert full_ids[:len(prompt_ids)] == prompt_ids, "prompt/label token boundary mismatch"
+        return {"input_ids": full_ids, "attention_mask": [1] * len(full_ids),
+                "labels": [-100] * len(prompt_ids) + full_ids[len(prompt_ids):]}
+
+    train_ds = Dataset.from_list(train_rows).map(encode, remove_columns=list(train_rows[0].keys()))
+    valid_ds = Dataset.from_list(valid_rows).map(encode, remove_columns=list(valid_rows[0].keys()))
+
+    model = AutoModelForCausalLM.from_pretrained(base, torch_dtype=torch.bfloat16)
+    model = get_peft_model(model, LoraConfig(
+        r=CONFIG["lora_r"], lora_alpha=CONFIG["lora_alpha"], lora_dropout=CONFIG["lora_dropout"],
+        target_modules=CONFIG["target_modules"], task_type="CAUSAL_LM"))
+    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
+
+    # ---- Label metrics by actual generation, the way the model is served ----
+    def predict(rows, batch=64):
+        model.eval()
+        tok.padding_side = "left"  # generation needs left padding
+        preds, raws = [], []
+        for i in range(0, len(rows), batch):
+            prompts = [build_prompt(cut(r["query"])) for r in rows[i:i + batch]]
+            enc = tok(prompts, return_tensors="pt", padding=True).to(model.device)
+            with torch.no_grad():
+                out = model.generate(**enc, max_new_tokens=4, do_sample=False, pad_token_id=tok.pad_token_id)
+            for seq in out[:, enc["input_ids"].shape[1]:]:
+                text = tok.decode(seq, skip_special_tokens=True)
+                # Earliest label in the output (the backend checks EASY first,
+                # which favors EASY on mixed outputs; avoid that bias here).
+                hits = [(m.start(), m.group(0)) for m in re.finditer("EASY|MEDIUM|HARD", text.upper())]
+                preds.append(min(hits)[1] if hits else "INVALID")
+                raws.append(text)
+        tok.padding_side = "right"
+        model.train()
+        return preds, raws
+
+    def metrics(rows, preds, prefix):
+        gold = [r["label"] for r in rows]
+        n = len(rows)
+        out = {f"{prefix}_accuracy": sum(g == p for g, p in zip(gold, preds)) / n,
+               f"{prefix}_invalid_rate": sum(p == "INVALID" for p in preds) / n}
+        f1s = []
+        for label in LABELS:
+            tp = sum(g == label and p == label for g, p in zip(gold, preds))
+            fp = sum(g != label and p == label for g, p in zip(gold, preds))
+            fn = sum(g == label and p != label for g, p in zip(gold, preds))
+            prec = tp / (tp + fp) if tp + fp else 0.0
+            rec = tp / (tp + fn) if tp + fn else 0.0
+            f1s.append(2 * prec * rec / (prec + rec) if prec + rec else 0.0)
+            out[f"{prefix}_recall_{label.lower()}"] = rec
+        out[f"{prefix}_macro_f1"] = sum(f1s) / len(LABELS)
+        scored = [(g, p) for g, p in zip(gold, preds) if p in TIER]
+        out[f"{prefix}_under_routing"] = sum(TIER[p] < TIER[g] for g, p in scored) / n
+        out[f"{prefix}_over_routing"] = sum(TIER[p] > TIER[g] for g, p in scored) / n
+        return {k: round(v, 4) for k, v in out.items()}
+
+    class LabelEvalTrainer(Trainer):
+        """Adds generation-based label metrics to every evaluation.
+
+        The old run injected accuracy from a callback that fires *after*
+        Trainer logs, so it never reached the logs. Here the metrics are
+        computed inside evaluate(), logged, and returned, so they are both
+        recorded and used for checkpoint selection.
+        """
+
+        def evaluate(self, eval_dataset=None, ignore_keys=None, metric_key_prefix="eval"):
+            out = super().evaluate(eval_dataset, ignore_keys, metric_key_prefix)
+            preds, _ = predict(valid_rows)
+            extra = metrics(valid_rows, preds, metric_key_prefix)
+            self.log(extra)
+            out.update(extra)
+            return out
+
+    args = TrainingArguments(
+        output_dir=f"/models/runs/{run_name}/checkpoints",
+        per_device_train_batch_size=CONFIG["batch_size"], per_device_eval_batch_size=32,
+        gradient_accumulation_steps=CONFIG["grad_accum"], num_train_epochs=CONFIG["epochs"],
+        learning_rate=CONFIG["learning_rate"], lr_scheduler_type=CONFIG["lr_scheduler"],
+        warmup_ratio=CONFIG["warmup_ratio"], bf16=True, logging_steps=10,
+        eval_strategy="steps", eval_steps=CONFIG["eval_every_steps"],
+        save_strategy="steps", save_steps=CONFIG["eval_every_steps"], save_total_limit=2,
+        load_best_model_at_end=True, metric_for_best_model=CONFIG["select_by"], greater_is_better=True,
+        report_to=[], seed=CONFIG["seed"], group_by_length=True,  # batches of similar length: faster
+    )
+    trainer = LabelEvalTrainer(model=model, args=args, train_dataset=train_ds, eval_dataset=valid_ds,
+                               data_collator=DataCollatorForSeq2Seq(tok, padding=True, label_pad_token_id=-100))
+    trainer.train()
+
+    # ---- Final scores with the selected checkpoint ----
+    valid_preds, _ = predict(valid_rows)
+    final_valid = metrics(valid_rows, valid_preds, "valid")
+    # Diagnostic only: scored once, after every training decision was made.
+    eval_preds, eval_raws = predict(eval_rows)
+    final_eval = metrics(eval_rows, eval_preds, "evalv1_injob")
+
+    # ---- Merge LoRA into the base and save for Ollama ----
+    out_dir = Path(f"/models/runs/{run_name}")
+    model.save_pretrained(out_dir / "adapter")
+    merged = model.merge_and_unload()
+    merged.save_pretrained(out_dir / "merged", safe_serialization=True)
+    tok.save_pretrained(out_dir / "merged")
+    models_vol.commit()
+
+    return {
+        "base_model": base, "run_name": run_name, "gpu": GPU,
+        "versions": {"transformers": transformers.__version__, "peft": peft.__version__, "torch": torch.__version__},
+        "data_received": {"train_rows": len(train_rows), "valid_rows": len(valid_rows), "eval_rows": len(eval_rows),
+                          "train_sha256": digest(train_rows), "valid_sha256": digest(valid_rows),
+                          "eval_sha256": digest(eval_rows)},
+        "trainable_params": trainable, "config": CONFIG,
+        "best_checkpoint": trainer.state.best_model_checkpoint, "best_metric": trainer.state.best_metric,
+        "log_history": trainer.state.log_history,
+        "final_valid": final_valid, "final_evalv1_injob": final_eval,
+        "evalv1_predictions": [{"eval_id": r["eval_id"], "gold": r["label"], "pred": p, "raw": raw}
+                               for r, p, raw in zip(eval_rows, eval_preds, eval_raws)],
+        "model_dir_on_volume": f"/runs/{run_name}/merged", "minutes": round((time.time() - t0) / 60, 1),
+    }
+
+
+@app.local_entrypoint()
+def main(base: str):
+    import sys
+    from datetime import datetime
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root))
+    from experiments.ledger import data_ref, new_run, write_run
+
+    def load(path):
+        return [json.loads(line) for line in open(path)]
+
+    train_path, valid_path = root / "data/v3/train.jsonl", root / "data/v3/valid.jsonl"
+    eval_path = root / "eval/gold_v1.jsonl"
+    keep = ("query", "label")  # the model sees only the query; label is the target
+    train_rows = [{k: r[k] for k in keep} for r in load(train_path)]
+    valid_rows = [{k: r[k] for k in keep} for r in load(valid_path)]
+    eval_rows = [{k: r[k] for k in ("eval_id", "query", "label")} for r in load(eval_path)]
+    run_name = f"{base}-v3-{datetime.now():%Y%m%d-%H%M%S}"
+    print(f"{run_name}: {len(train_rows)} train / {len(valid_rows)} valid -> {GPU}", flush=True)
+
+    res = train.remote(base, run_name, train_rows, valid_rows, eval_rows)
+
+    preds = res.pop("evalv1_predictions")
+    pred_dir = root / "experiments" / "predictions"
+    pred_dir.mkdir(parents=True, exist_ok=True)
+    run = new_run("train", run_name, model={"base": res["base_model"], "versions": res["versions"],
+                                             "trainable_params": res["trainable_params"],
+                                             "volume_path": res["model_dir_on_volume"]},
+                  config=res["config"],
+                  notes="Phase 6 training run. Selection on valid macro-F1; eval-v1 scored once in-job as a diagnostic.")
+    run["data"] = {"train": data_ref(train_path), "valid": data_ref(valid_path), "eval": data_ref(eval_path),
+                   "received_in_job": res["data_received"]}
+    run["compute"] = {"provider": "modal", "gpu": res["gpu"], "minutes": res["minutes"]}
+    run["metrics"] = {"best_checkpoint": res["best_checkpoint"], "best_valid_macro_f1": res["best_metric"],
+                      "final_valid": res["final_valid"], "final_evalv1_injob": res["final_evalv1_injob"],
+                      "log_history": res["log_history"]}
+    path = write_run(run)
+    with open(pred_dir / f"{run['run_id']}_injob.jsonl", "w") as f:
+        for p in preds:
+            f.write(json.dumps(p, ensure_ascii=False) + "\n")
+    print("valid:", json.dumps(res["final_valid"]))
+    print("eval-v1 (in-job diagnostic):", json.dumps(res["final_evalv1_injob"]))
+    print("ledger:", path.relative_to(root))
+    print(f"download: modal volume get routejudge-models-v3 {res['model_dir_on_volume']} models/{run_name}")
