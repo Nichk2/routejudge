@@ -28,6 +28,9 @@ backups/
 tinyllama-router-v2/**/tokenizer.json
 tinyllama-router-v2/**/tokenizer.model
 
+# Downloaded trained models (weights live on the Modal volume routejudge-models-v3)
+models/
+
 # Experiment tracking
 wandb/
 

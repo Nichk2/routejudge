@@ -1,0 +1,20 @@
+# RouteJudge classifier v3 — TinyLlama-1.1B-Chat fine-tuned on data/v3 (training/train_v3.py).
+# Weights: downloaded from the Modal volume routejudge-models-v3 into models/ (git-ignored).
+# Build:   ollama create routejudge-tinyllama-v3 -f Modelfile-v3-tinyllama --quantize q8_0
+FROM ./models/tinyllama-v3/merged
+
+# Must match training/train_v3.py build_prompt() exactly. The backend sends
+# "<query>\n...\n</query>" as the user message; this template wraps it into
+# the training format. No SYSTEM block: the model was trained without one,
+# and this template would drop it anyway (audit, Step 6).
+TEMPLATE """### Query:
+{{ .Prompt }}
+
+### Label:
+"""
+
+PARAMETER temperature 0
+# Labels are 2-3 tokens, then the model emits </s> (it was trained to).
+PARAMETER num_predict 4
+PARAMETER stop "</s>"
+PARAMETER stop "###"
