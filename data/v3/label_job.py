@@ -35,7 +35,16 @@ GATE = 0.75   # minimum teacher-vs-gold agreement, overall and per language
 LABELS = ("EASY", "MEDIUM", "HARD")
 DOMAINS = ("math", "facts", "coding", "creative", "advice", "reasoning", "language")
 
-image = modal.Image.debian_slim(python_version="3.12").pip_install("vllm", "mistral_common")
+image = (
+    modal.Image.debian_slim(python_version="3.12")
+    .pip_install("vllm", "mistral_common")
+    # vLLM's default FlashInfer sampler JIT-compiles a CUDA kernel at startup,
+    # which needs nvcc; this slim image has no CUDA toolkit, and the first run
+    # crashed there. Labeling uses temperature 0 (greedy), so the fast top-k /
+    # top-p sampler brings nothing: switch it off instead of shipping a
+    # multi-GB CUDA devel image.
+    .env({"VLLM_USE_FLASHINFER_SAMPLER": "0"})
+)
 # Weights (~48 GB) are cached on a volume so a re-run doesn't download them again.
 hf_cache = modal.Volume.from_name("routejudge-hf-cache", create_if_missing=True)
 app = modal.App("routejudge-labeler", image=image)
