@@ -325,9 +325,11 @@ def remerge(base_key: str, run_name: str, probe_rows: list, smoke: bool = False)
     """
     Fixes the v3 models merged in bf16, and proves the diagnosis while doing it:
     the same probe questions are labeled by (a) the adapter on top of the base,
-    unmerged, (b) the float32 merge, and (c) the float32 merge cast to bf16
-    (what the first merge effectively did). If (a) and (b) give exact labels
-    and (c) doesn't, the bf16 merge was the cause.
+    unmerged, (b) the float32 merge, and (c) a merge done *in* bf16, like the
+    first training runs did. A local test already showed that storing an
+    fp32-merged model as bf16 is fine: the damage comes from the merge
+    arithmetic itself, where base weights sit exactly on bf16's grid and an
+    update smaller than half a grid step rounds straight back to the original.
     """
     import tempfile
 
@@ -366,7 +368,10 @@ def remerge(base_key: str, run_name: str, probe_rows: list, smoke: bool = False)
 
     merged, tok = merge_full_precision(base, run_dir / "adapter", run_dir / "merged_fp32")
     report["merged_fp32"] = exact_rate(merged, tok)
-    report["merged_cast_bf16"] = exact_rate(merged.to(torch.bfloat16), tok)
+    del merged
+    bf16_merge = PeftModel.from_pretrained(AutoModelForCausalLM.from_pretrained(base, dtype=torch.bfloat16),
+                                           str(run_dir / "adapter")).merge_and_unload()
+    report["merged_in_bf16_like_first_runs"] = exact_rate(bf16_merge, tok)
     if not smoke:
         models_vol.commit()
     return {"report": report, "saved_to": f"/runs/{run_name}/merged_fp32", "probe_rows": len(probe_rows)}
