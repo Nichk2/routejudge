@@ -61,8 +61,12 @@ def build_prompt(query: str) -> str:
     return f"### Query:\n<query>\n{query}\n</query>\n\n### Label:\n"
 
 
-image = modal.Image.debian_slim(python_version="3.12").pip_install(
-    "torch", "transformers", "peft", "accelerate", "datasets", "safetensors")
+# Pinned to the exact versions the whole pipeline was smoke-tested with on a
+# Mac (see smoke mode below). The first unpinned run broke on a renamed
+# TrainingArguments option; pinning keeps the Mac test and the GPU run in sync.
+PINNED = ["torch==2.14.1", "transformers==5.19.0", "peft==0.21.2", "accelerate==1.15.0",
+          "datasets==5.1.0", "safetensors==0.8.0"]
+image = modal.Image.debian_slim(python_version="3.12").pip_install(*PINNED)
 models_vol = modal.Volume.from_name("routejudge-models-v3", create_if_missing=True)
 hf_cache = modal.Volume.from_name("routejudge-hf-cache", create_if_missing=True)
 app = modal.App("routejudge-train-v3", image=image)
@@ -70,8 +74,15 @@ app = modal.App("routejudge-train-v3", image=image)
 
 @app.function(gpu=GPU, timeout=90 * 60,
               volumes={"/models": models_vol, "/root/.cache/huggingface": hf_cache})
-def train(base_key: str, run_name: str, train_rows: list, valid_rows: list, eval_rows: list) -> dict:
+def train(base_key: str, run_name: str, train_rows: list, valid_rows: list, eval_rows: list,
+          smoke: bool = False) -> dict:
+    """
+    smoke=True runs the identical code path locally on CPU with a tiny random
+    model and a few steps (via train.local(...)), so API breaks surface on the
+    Mac for free instead of on a paid GPU.
+    """
     import re
+    import tempfile
 
     import torch
     import transformers
@@ -84,6 +95,10 @@ def train(base_key: str, run_name: str, train_rows: list, valid_rows: list, eval
     t0 = time.time()
     torch.manual_seed(CONFIG["seed"])
     base = BASES[base_key]
+    out_root = Path("/models")
+    if smoke:
+        base = "hf-internal-testing/tiny-random-LlamaForCausalLM"
+        out_root = Path(tempfile.mkdtemp())
 
     def digest(rows):
         return hashlib.sha256(json.dumps(rows, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
@@ -111,7 +126,10 @@ def train(base_key: str, run_name: str, train_rows: list, valid_rows: list, eval
     train_ds = Dataset.from_list(train_rows).map(encode, remove_columns=list(train_rows[0].keys()))
     valid_ds = Dataset.from_list(valid_rows).map(encode, remove_columns=list(valid_rows[0].keys()))
 
-    model = AutoModelForCausalLM.from_pretrained(base, torch_dtype=torch.bfloat16)
+    model = AutoModelForCausalLM.from_pretrained(base, dtype=torch.float32 if smoke else torch.bfloat16)
+    # transformers 5.x ignores pad_token_id passed to generate(); it must be on
+    # the generation config (found by the local smoke test).
+    model.generation_config.pad_token_id = tok.pad_token_id
     model = get_peft_model(model, LoraConfig(
         r=CONFIG["lora_r"], lora_alpha=CONFIG["lora_alpha"], lora_dropout=CONFIG["lora_dropout"],
         target_modules=CONFIG["target_modules"], task_type="CAUSAL_LM"))
@@ -126,7 +144,7 @@ def train(base_key: str, run_name: str, train_rows: list, valid_rows: list, eval
             prompts = [build_prompt(cut(r["query"])) for r in rows[i:i + batch]]
             enc = tok(prompts, return_tensors="pt", padding=True).to(model.device)
             with torch.no_grad():
-                out = model.generate(**enc, max_new_tokens=4, do_sample=False, pad_token_id=tok.pad_token_id)
+                out = model.generate(**enc, max_new_tokens=4, do_sample=False)
             for seq in out[:, enc["input_ids"].shape[1]:]:
                 text = tok.decode(seq, skip_special_tokens=True)
                 # Earliest label in the output (the backend checks EASY first,
@@ -175,16 +193,21 @@ def train(base_key: str, run_name: str, train_rows: list, valid_rows: list, eval
             out.update(extra)
             return out
 
+    every = 2 if smoke else CONFIG["eval_every_steps"]
     args = TrainingArguments(
-        output_dir=f"/models/runs/{run_name}/checkpoints",
+        output_dir=str(out_root / "runs" / run_name / "checkpoints"),
         per_device_train_batch_size=CONFIG["batch_size"], per_device_eval_batch_size=32,
         gradient_accumulation_steps=CONFIG["grad_accum"], num_train_epochs=CONFIG["epochs"],
+        max_steps=4 if smoke else -1,
         learning_rate=CONFIG["learning_rate"], lr_scheduler_type=CONFIG["lr_scheduler"],
-        warmup_ratio=CONFIG["warmup_ratio"], bf16=True, logging_steps=10,
-        eval_strategy="steps", eval_steps=CONFIG["eval_every_steps"],
-        save_strategy="steps", save_steps=CONFIG["eval_every_steps"], save_total_limit=2,
+        # transformers 5.x: a float warmup_steps in [0, 1) is a ratio of total steps
+        # (warmup_ratio was removed, which broke the first unpinned run).
+        warmup_steps=CONFIG["warmup_ratio"], bf16=not smoke, use_cpu=smoke, logging_steps=10,
+        eval_strategy="steps", eval_steps=every,
+        save_strategy="steps", save_steps=every, save_total_limit=2,
         load_best_model_at_end=True, metric_for_best_model=CONFIG["select_by"], greater_is_better=True,
-        report_to=[], seed=CONFIG["seed"], group_by_length=True,  # batches of similar length: faster
+        report_to="none", seed=CONFIG["seed"],
+        train_sampling_strategy="group_by_length",  # batches of similar length: less padding, faster
     )
     trainer = LabelEvalTrainer(model=model, args=args, train_dataset=train_ds, eval_dataset=valid_ds,
                                data_collator=DataCollatorForSeq2Seq(tok, padding=True, label_pad_token_id=-100))
@@ -198,12 +221,13 @@ def train(base_key: str, run_name: str, train_rows: list, valid_rows: list, eval
     final_eval = metrics(eval_rows, eval_preds, "evalv1_injob")
 
     # ---- Merge LoRA into the base and save for Ollama ----
-    out_dir = Path(f"/models/runs/{run_name}")
+    out_dir = out_root / "runs" / run_name
     model.save_pretrained(out_dir / "adapter")
     merged = model.merge_and_unload()
     merged.save_pretrained(out_dir / "merged", safe_serialization=True)
     tok.save_pretrained(out_dir / "merged")
-    models_vol.commit()
+    if not smoke:
+        models_vol.commit()
 
     return {
         "base_model": base, "run_name": run_name, "gpu": GPU,
