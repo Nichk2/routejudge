@@ -41,7 +41,7 @@ Applied before labeling, and the counts are reported:
 
 ## 4. Labeling
 
-**Teacher: Mistral Small 3.1 24B Instruct.** Apache 2.0, no gated access, multilingual (EN/PT/ZH), and not from the Qwen family, so the Qwen classifier isn't trained on labels from its own family.
+**Teacher: Mistral Small 3.2 24B Instruct (2506).** Apache 2.0, no gated access, officially supports EN/PT/ZH, and not from the Qwen family, so the Qwen classifier isn't trained on labels from its own family. (The plan first named 3.1; 3.2 is the newer release of the same model, with better instruction following. Mistral Small 4 exists but is 119B and would need larger, more expensive GPUs.)
 
 - The prompt contains the full rubric (`docs/labeling_rubric.md`) plus its examples. The output is `{"label", "domain", "reason"}`, at temperature 0.
 - Where a dataset has its own difficulty tier (MATH levels, ARC Easy/Challenge, LeetCode difficulty, C-Eval school level), the teacher's label is compared with it. Rows where the two disagree by two tiers (EASY vs HARD) are dropped as unreliable.
