@@ -67,6 +67,29 @@ def build_prompt(query: str) -> str:
 PINNED = ["torch==2.14.1", "transformers==5.19.0", "peft==0.21.2", "accelerate==1.15.0",
           "datasets==5.1.0", "safetensors==0.8.0"]
 image = modal.Image.debian_slim(python_version="3.12").pip_install(*PINNED)
+
+
+def merge_full_precision(base_id: str, adapter_dir, out_dir=None):
+    """
+    Merge a LoRA adapter into its base model in float32 and (optionally) save it.
+
+    Why float32: the LoRA updates are tiny (~1e-4 per weight). Merging them
+    into bf16 weights rounds most of them away: the first v3 merge did that,
+    and the served TinyLlama answered "EASELY"/"Easy" instead of the trained
+    "EASY". The merged model is saved in float32 so nothing is rounded before
+    Ollama does its own conversion.
+    """
+    import torch
+    from peft import PeftModel
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    base = AutoModelForCausalLM.from_pretrained(base_id, dtype=torch.float32)
+    merged = PeftModel.from_pretrained(base, str(adapter_dir)).merge_and_unload()
+    tok = AutoTokenizer.from_pretrained(base_id)
+    if out_dir is not None:
+        merged.save_pretrained(out_dir, safe_serialization=True)
+        tok.save_pretrained(out_dir)
+    return merged, tok
 models_vol = modal.Volume.from_name("routejudge-models-v3", create_if_missing=True)
 hf_cache = modal.Volume.from_name("routejudge-hf-cache", create_if_missing=True)
 app = modal.App("routejudge-train-v3", image=image)
@@ -223,9 +246,10 @@ def train(base_key: str, run_name: str, train_rows: list, valid_rows: list, eval
     # ---- Merge LoRA into the base and save for Ollama ----
     out_dir = out_root / "runs" / run_name
     model.save_pretrained(out_dir / "adapter")
-    merged = model.merge_and_unload()
-    merged.save_pretrained(out_dir / "merged", safe_serialization=True)
-    tok.save_pretrained(out_dir / "merged")
+    state = trainer.state  # keep the training history; the model itself is freed below
+    # Merge from the saved adapter in float32 (see merge_full_precision).
+    del model, trainer
+    merge_full_precision(base, out_dir / "adapter", out_dir / "merged")
     if not smoke:
         models_vol.commit()
 
@@ -236,8 +260,8 @@ def train(base_key: str, run_name: str, train_rows: list, valid_rows: list, eval
                           "train_sha256": digest(train_rows), "valid_sha256": digest(valid_rows),
                           "eval_sha256": digest(eval_rows)},
         "trainable_params": trainable, "config": CONFIG,
-        "best_checkpoint": trainer.state.best_model_checkpoint, "best_metric": trainer.state.best_metric,
-        "log_history": trainer.state.log_history,
+        "best_checkpoint": state.best_model_checkpoint, "best_metric": state.best_metric,
+        "log_history": state.log_history,
         "final_valid": final_valid, "final_evalv1_injob": final_eval,
         "evalv1_predictions": [{"eval_id": r["eval_id"], "gold": r["label"], "pred": p, "raw": raw}
                                for r, p, raw in zip(eval_rows, eval_preds, eval_raws)],
@@ -289,3 +313,72 @@ def main(base: str):
     print("eval-v1 (in-job diagnostic):", json.dumps(res["final_evalv1_injob"]))
     print("ledger:", path.relative_to(root))
     print(f"download: modal volume get routejudge-models-v3 {res['model_dir_on_volume']} models/{run_name}")
+
+
+# ============================================================================
+# Re-merge already trained adapters in full precision (CPU only, no GPU).
+#   modal run training/train_v3.py::remerge_main --base tinyllama --run-name <run>
+# ============================================================================
+@app.function(cpu=8, memory=32768, timeout=45 * 60,
+              volumes={"/models": models_vol, "/root/.cache/huggingface": hf_cache})
+def remerge(base_key: str, run_name: str, probe_rows: list, smoke: bool = False) -> dict:
+    """
+    Fixes the v3 models merged in bf16, and proves the diagnosis while doing it:
+    the same probe questions are labeled by (a) the adapter on top of the base,
+    unmerged, (b) the float32 merge, and (c) the float32 merge cast to bf16
+    (what the first merge effectively did). If (a) and (b) give exact labels
+    and (c) doesn't, the bf16 merge was the cause.
+    """
+    import tempfile
+
+    import torch
+    from transformers import AutoModelForCausalLM
+
+    base = BASES[base_key]
+    run_dir = Path("/models/runs") / run_name
+    if smoke:  # local test: tiny random model + a freshly made random adapter
+        from peft import LoraConfig, get_peft_model
+        base = "hf-internal-testing/tiny-random-LlamaForCausalLM"
+        run_dir = Path(tempfile.mkdtemp())
+        m = get_peft_model(AutoModelForCausalLM.from_pretrained(base),
+                           LoraConfig(r=4, target_modules=["q_proj", "v_proj"], task_type="CAUSAL_LM"))
+        m.save_pretrained(run_dir / "adapter")
+
+    def exact_rate(model, tok):
+        model.eval()
+        exact, outputs = 0, []
+        for r in probe_rows:
+            enc = tok(build_prompt(r["query"]), return_tensors="pt")
+            with torch.no_grad():
+                out = model.generate(**enc, max_new_tokens=4, do_sample=False)
+            text = tok.decode(out[0][enc["input_ids"].shape[1]:], skip_special_tokens=True).strip()
+            exact += text in LABELS  # case-sensitive: "Easy" or "EASELY" don't count
+            outputs.append(text)
+        return round(exact / len(probe_rows), 4), outputs[:10]
+
+    from peft import PeftModel
+    from transformers import AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(base)
+    unmerged = PeftModel.from_pretrained(AutoModelForCausalLM.from_pretrained(base, dtype=torch.float32),
+                                         str(run_dir / "adapter"))
+    report = {"adapter_unmerged_fp32": exact_rate(unmerged, tok)}
+    del unmerged
+
+    merged, tok = merge_full_precision(base, run_dir / "adapter", run_dir / "merged_fp32")
+    report["merged_fp32"] = exact_rate(merged, tok)
+    report["merged_cast_bf16"] = exact_rate(merged.to(torch.bfloat16), tok)
+    if not smoke:
+        models_vol.commit()
+    return {"report": report, "saved_to": f"/runs/{run_name}/merged_fp32", "probe_rows": len(probe_rows)}
+
+
+@app.local_entrypoint()
+def remerge_main(base: str, run_name: str):
+    import random
+    root = Path(__file__).resolve().parents[1]
+    # 60 validation questions as probes (never eval-v1), seeded so reruns match.
+    rows = [json.loads(line) for line in open(root / "data/v3/valid.jsonl")]
+    probes = [{"query": r["query"]} for r in random.Random(0).sample(rows, 60)]
+    res = remerge.remote(base, run_name, probes)
+    print(json.dumps(res, indent=1, ensure_ascii=False))
+    print(f"download: modal volume get routejudge-models-v3 {res['saved_to']}/ models/<dir>/")
