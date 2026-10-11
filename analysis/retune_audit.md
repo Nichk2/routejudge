@@ -214,6 +214,8 @@ Zero or near-zero rows in every file: **math-HARD (0)**, math-MEDIUM (≤8, one 
 | **train data actually used** | `/data/train.jsonl` (assumed = current 3,628) | **834 steps ⇒ ~2,223 balanced rows ⇒ the old 1,890-row train split** | **✖ critical** |
 | **eval data actually used** | `/data/valid.jsonl` (assumed = current 404) | **eval_samples_per_second × runtime = 210.0 at every eval (27 batches)** | **✖ critical** |
 
+**Update 2026-10-11, confirmed directly:** the Modal volume `routejudge-data` still holds the files the run trained on: `train.jsonl` with **1,890** rows (sha256 `efdb2fa8…`) and `valid.jsonl` with **210** rows (sha256 `538ae0ca…`). The local v2 `train.jsonl` (3,628 rows, `93d24131…`) was never uploaded.
+
 **Evidence for the data mismatch.** Re-running `validate_data.py`'s split on the current train_data.jsonl gives 1,890 train rows (MEDIUM 741) and 210 valid rows. Balancing gives 3 × 741 = 2,223 rows → 278 batches → 139 optimizer steps per epoch × 6 = **834**, which matches `max_steps` exactly. The current train.jsonl would give 3 × 1,488 = 4,464 rows → **1,674 steps**. Checkpoint epoch 1.0072 at step 140 also confirms 139 steps per epoch. Conclusion: **the v2 model was trained on v1 data**, and the new_data seeds (derivatives, capitals, story templates) never reached it. The docstring's "Trains the model on 2,684 examples" is also stale.
 
 ### Specific checks
