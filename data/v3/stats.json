@@ -1,0 +1,119 @@
+{
+  "pool_rows": 11284,
+  "after_cleaning": 11234,
+  "after_balancing": 9125,
+  "train_rows": 8213,
+  "valid_rows": 912,
+  "dropped": {
+    "eval_template_sibling": 18,
+    "prior_conflict_2_tiers": 32,
+    "balance_cap_en_EASY": 512,
+    "balance_cap_en_HARD": 0,
+    "balance_cap_en_MEDIUM": 0,
+    "balance_cap_pt_EASY": 385,
+    "balance_cap_pt_HARD": 0,
+    "balance_cap_pt_MEDIUM": 1049,
+    "balance_cap_zh_EASY": 23,
+    "balance_cap_zh_HARD": 0,
+    "balance_cap_zh_MEDIUM": 140
+  },
+  "train_language_x_label": {
+    "en": {
+      "EASY": 1309,
+      "MEDIUM": 1623,
+      "HARD": 1079
+    },
+    "pt": {
+      "EASY": 564,
+      "MEDIUM": 564,
+      "HARD": 353
+    },
+    "zh": {
+      "EASY": 840,
+      "MEDIUM": 1157,
+      "HARD": 724
+    }
+  },
+  "valid_language_x_label": {
+    "en": {
+      "EASY": 145,
+      "MEDIUM": 180,
+      "HARD": 120
+    },
+    "pt": {
+      "EASY": 63,
+      "MEDIUM": 63,
+      "HARD": 39
+    },
+    "zh": {
+      "EASY": 93,
+      "MEDIUM": 129,
+      "HARD": 80
+    }
+  },
+  "train_labels": {
+    "MEDIUM": 3344,
+    "EASY": 2713,
+    "HARD": 2156
+  },
+  "train_domain_x_label": {
+    "advice": {
+      "EASY": 54,
+      "MEDIUM": 470,
+      "HARD": 310
+    },
+    "coding": {
+      "EASY": 128,
+      "MEDIUM": 838,
+      "HARD": 511
+    },
+    "creative": {
+      "EASY": 108,
+      "MEDIUM": 511,
+      "HARD": 525
+    },
+    "facts": {
+      "EASY": 1508,
+      "MEDIUM": 637,
+      "HARD": 370
+    },
+    "language": {
+      "EASY": 380,
+      "MEDIUM": 342,
+      "HARD": 114
+    },
+    "math": {
+      "EASY": 525,
+      "MEDIUM": 520,
+      "HARD": 243
+    },
+    "reasoning": {
+      "EASY": 10,
+      "MEDIUM": 26,
+      "HARD": 83
+    }
+  },
+  "train_sources": {
+    "wildchat": 4231,
+    "dolly": 624,
+    "ceval": 290,
+    "alpaca_zh": 572,
+    "alpaca_pt": 568,
+    "math": 414,
+    "gsm8k": 274,
+    "gsm8k_zh": 228,
+    "mbpp": 144,
+    "arc": 186,
+    "leetcode": 378,
+    "nq_open": 148,
+    "hotpot_qa": 156
+  },
+  "shortcut_checks": {
+    "domain_majority_accuracy": 0.5282,
+    "language_majority_accuracy": 0.4072,
+    "length_bucket_majority_accuracy": 0.4232,
+    "source_majority_accuracy": 0.5059,
+    "global_majority_accuracy": 0.4072,
+    "old_data_category_majority_accuracy": 0.843
+  }
+}
