@@ -63,9 +63,13 @@ def git_state() -> dict:
 
 
 def new_run(kind: str, name: str, model: dict, config: dict = None, notes: str = "") -> dict:
-    """Start a run record. kind is "eval" or "train"."""
-    if kind not in ("eval", "train"):
-        raise ValueError(f"kind must be 'eval' or 'train', got {kind!r}")
+    """Start a run record.
+
+    kind: "eval" (score a classifier), "train" (a training run) or
+    "tier_check" (answering models tested on eval items, Phase 4).
+    """
+    if kind not in ("eval", "train", "tier_check"):
+        raise ValueError(f"kind must be 'eval', 'train' or 'tier_check', got {kind!r}")
     now = datetime.now(timezone.utc)
     return {
         "schema_version": SCHEMA_VERSION,
