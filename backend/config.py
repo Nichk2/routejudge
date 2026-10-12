@@ -36,6 +36,18 @@ class Config:
     # CORS
     FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 
+# Capability rank used by the router's tier floor: RAG may not override the
+# classifier's tier default with a model ranked lower. Ranks follow measured
+# answer quality (Phase 4 tier check: tinyllama solved 32% of EASY eval items,
+# qwen2.5:3b 82% of EASY / 64% of MEDIUM, both ~20% of HARD). Models missing
+# here rank 0, so RAG can never route to an unranked model.
+MODEL_CAPABILITY = {
+    "tinyllama": 1,
+    "qwen2.5:3b": 2,
+    "gpt-3.5-turbo": 3,
+    "gpt-4": 4,
+}
+
 # Available models with their costs
 MODEL_COSTS = {
     "tinyllama": 0.0001,      # Local, essentially free
