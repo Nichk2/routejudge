@@ -73,11 +73,15 @@ def merge_full_precision(base_id: str, adapter_dir, out_dir=None):
     """
     Merge a LoRA adapter into its base model in float32 and (optionally) save it.
 
-    Why float32: the LoRA updates are tiny (~1e-4 per weight). Merging them
-    into bf16 weights rounds most of them away: the first v3 merge did that,
-    and the served TinyLlama answered "EASELY"/"Easy" instead of the trained
-    "EASY". The merged model is saved in float32 so nothing is rounded before
-    Ollama does its own conversion.
+    Why a separate merge from the saved adapter: the first v3 runs merged the
+    in-memory model at the end of training, and the merged TinyLlama answered
+    "Easy"/"EASELY" instead of the trained "EASY", although the unmerged model
+    was exact. Merging the saved adapter afresh gave 100% exact labels on 60
+    validation probes for both models, in float32 and even in bf16
+    (remerge() report), so bf16 rounding was ruled out; a post-mortem of the
+    down_proj layers found the old merge's update nearly intact, so the exact
+    mechanism remains unidentified. Saving in float32 keeps full precision
+    until Ollama's own 8-bit conversion.
     """
     import torch
     from peft import PeftModel
@@ -387,3 +391,71 @@ def remerge_main(base: str, run_name: str):
     res = remerge.remote(base, run_name, probes)
     print(json.dumps(res, indent=1, ensure_ascii=False))
     print(f"download: modal volume get routejudge-models-v3 {res['saved_to']}/ models/<dir>/")
+
+
+# ============================================================================
+# Export a merged model to GGUF q8_0 for Ollama (CPU only).
+#   modal run training/train_v3.py::export_main --base qwen3 --run-name <run>
+# ============================================================================
+# llama.cpp's converter turns the Hugging Face folder into the GGUF format that
+# Ollama runs. Converting on Modal means downloading ~1.2-1.8 GB instead of the
+# 4.4-6.9 GB float32 folders (~2 MB/s from the volume). q8_0 is the same
+# 8-bit format `ollama create --quantize q8_0` would produce locally.
+gguf_image = (
+    modal.Image.debian_slim(python_version="3.12")
+    .apt_install("git")
+    .run_commands("git clone --depth 1 https://github.com/ggml-org/llama.cpp /llama.cpp",
+                  "cd /llama.cpp && git rev-parse HEAD > /llama.cpp.commit")
+    .pip_install(*PINNED, "sentencepiece", "protobuf", "numpy")
+    .run_commands("pip install /llama.cpp/gguf-py")
+)
+
+
+@app.function(image=gguf_image, cpu=8, memory=32768, timeout=45 * 60,
+              volumes={"/models": models_vol, "/root/.cache/huggingface": hf_cache})
+def export_gguf(base_key: str, run_name: str) -> dict:
+    import subprocess
+
+    import torch
+    from huggingface_hub import snapshot_download
+    from safetensors import safe_open
+
+    run_dir = Path("/models/runs") / run_name
+    out = run_dir / "model-q8_0.gguf"
+    subprocess.run(["python", "/llama.cpp/convert_hf_to_gguf.py", str(run_dir / "merged_fp32"),
+                    "--outtype", "q8_0", "--outfile", str(out)], check=True)
+    sha = hashlib.sha256(out.read_bytes()).hexdigest()
+
+    # Post-mortem of the broken first merge (the "EASELY" model): how much of
+    # the LoRA update did it keep, compared with the fixed fp32 merge?
+    def tensors(folder):
+        files = list(Path(folder).glob("*.safetensors"))
+        return {k: f for f in files for k in safe_open(str(f), "pt").keys()}
+
+    def get(index, key):
+        with safe_open(str(index[key]), "pt") as s:
+            return s.get_tensor(key).float()
+
+    base_idx = tensors(snapshot_download(BASES[base_key]))
+    old_idx, new_idx = tensors(run_dir / "merged"), tensors(run_dir / "merged_fp32")
+    layers = [k for k in new_idx if k.endswith(("q_proj.weight", "down_proj.weight"))][::6][:6]
+    post_mortem = {}
+    for k in layers:
+        b, o, n = get(base_idx, k), get(old_idx, k), get(new_idx, k)
+        d_new, d_old = n - b, o - b
+        post_mortem[k] = {
+            "update_kept_ratio": round((d_old.norm() / d_new.norm()).item(), 3),
+            "direction_cosine": round(torch.nn.functional.cosine_similarity(
+                d_old.flatten(), d_new.flatten(), dim=0).item(), 3),
+            "old_merge_changed_weights_pct": round(100 * (d_old != 0).float().mean().item(), 2),
+        }
+    models_vol.commit()
+    return {"gguf": f"/runs/{run_name}/model-q8_0.gguf", "gguf_sha256": sha,
+            "gguf_bytes": out.stat().st_size, "llama_cpp_commit": Path("/llama.cpp.commit").read_text().strip(),
+            "post_mortem_old_merge": post_mortem}
+
+
+@app.local_entrypoint()
+def export_main(base: str, run_name: str):
+    res = export_gguf.remote(base, run_name)
+    print(json.dumps(res, indent=1))
