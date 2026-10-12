@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "run_id": "20261011-195649_label_mistral-small-3.2-pool-v3",
+  "kind": "label",
+  "created_at": "2026-10-11T19:56:49+00:00",
+  "git": {
+    "commit": "35e68f2f1c2c11f2f70db911d7613c4a87f1c5dc",
+    "dirty": true
+  },
+  "model": {
+    "teacher": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+    "vllm_version": "0.31.0",
+    "system_prompt_sha256": "4a10a40d54ede87e5955ab204b40c8432f5519b023409ebfe4df612692899284"
+  },
+  "data": {
+    "rubric": {
+      "path": "docs/labeling_rubric.md",
+      "sha256": "4bf4f0d761419ef9a5948699dd621ad524bf0e20cc6bbcc8b18c644c2479ff85",
+      "rows": 67
+    },
+    "eval": {
+      "path": "eval/gold_v1.jsonl",
+      "sha256": "dccf8a420c1646fe8fbf5a33c9806c1b95f4879eb3d3f1cee3e945da2e2d79df",
+      "rows": 337
+    },
+    "pool": {
+      "path": "data/v3/pool_raw.jsonl",
+      "sha256": "55490556d01a97df3459950313021be6f94f3529abd8eedd9541b4edb47f26e0",
+      "rows": 11284
+    },
+    "received_in_job": {
+      "eval_sha256": "9afc4735b6bc7ba519460ef21c1c89a83cd506a37a22909556a379bc62a3e9bc",
+      "pool_sha256": "8ecd12734bddba1636928c6e47da483edf82e7480de35715787b41082af1f681"
+    }
+  },
+  "config": null,
+  "compute": {
+    "provider": "modal",
+    "gpu": "H100"
+  },
+  "metrics": {
+    "gate": {
+      "threshold": 0.75,
+      "agreement": 0.7923,
+      "by_language": {
+        "en": 0.7869,
+        "pt": 0.8095,
+        "zh": 0.7818
+      },
+      "passed": true,
+      "unparsed": 0
+    },
+    "pool_labeled": 11284,
+    "pool_unparsed": 0
+  },
+  "notes": "Phase 5b. Gate on eval-v1 first; pool labeled only if the gate passed."
+}

@@ -4,7 +4,7 @@
 
 from typing import Any, Dict
 
-from backend.config import Config, MODEL_COSTS
+from backend.config import Config, MODEL_CAPABILITY, MODEL_COSTS
 from backend.core.rag import RAGSystem
 from backend.services.classifier_service import classify_query
 
@@ -14,6 +14,13 @@ from backend.services.classifier_service import classify_query
 # permissive for MEDIUM (the "gray zone" where RAG is most useful), and
 # HARD requires the RAG pick to actually be cheaper than the tier default —
 # it never overrides toward a *more* expensive model.
+#
+# Tier floor (applies to every tier, checked first): RAG may never pick a model
+# ranked below the classifier's tier default (MODEL_CAPABILITY). Ratings in
+# query_history are all 5 stars, so RAG cannot tell good outcomes from bad ones
+# and used to send MEDIUM queries to tinyllama. With the floor, RAG can only
+# keep or upgrade the tier's model; in particular HARD (already the top model)
+# is never downgraded.
 EASY_MIN_CONFIDENCE = 0.8
 EASY_MIN_SUPPORT = 3
 MEDIUM_MIN_CONFIDENCE = 0.6
@@ -61,8 +68,12 @@ class Router:
             rag_model = rag_recommendation["model"]
             rag_confidence = rag_recommendation["confidence"]
             support = rag_recommendation["similar_queries_used"]
+            below_floor = MODEL_CAPABILITY.get(rag_model, 0) < MODEL_CAPABILITY.get(default_model, 0)
 
-            if difficulty == "EASY":
+            if below_floor:
+                pass  # tier floor: keep the classifier's tier default
+
+            elif difficulty == "EASY":
                 if rag_confidence > EASY_MIN_CONFIDENCE and support >= EASY_MIN_SUPPORT:
                     model, rag_used = rag_model, True
 

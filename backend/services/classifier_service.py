@@ -6,6 +6,7 @@ Classifier wrapper for the fine-tuned TinyLlama model.
 """
 
 import logging
+import math
 import ollama
 import re
 import time
@@ -19,6 +20,11 @@ logger = logging.getLogger(__name__)
 # Strips control/whitespace chars (newlines, carriage returns, tabs, etc.)
 # that could otherwise forge fake log lines when a raw query is logged.
 _CONTROL_CHARS_RE = re.compile(r"[\x00-\x1f\x7f]+")
+
+# re.search returns the label that appears FIRST in the output. The previous
+# loop checked EASY, then MEDIUM, then HARD, so an output like "MEDIUM\nEASY"
+# came back as EASY regardless of what the model actually said first.
+_LABEL_RE = re.compile(r"EASY|MEDIUM|HARD")
 
 
 def _sanitize_for_log(text: str, max_len: int = 200) -> str:
@@ -37,7 +43,10 @@ def classify_query(query: str) -> Tuple[str, float, float]:
         query: The user's query
 
     Returns:
-        Tuple of (difficulty, confidence, latency_ms)
+        Tuple of (difficulty, confidence, latency_ms). confidence is the
+        model's own probability for the label it produced (from token
+        logprobs), or 0.0 when the label is a fallback rather than a model
+        output.
     """
     try:
         start_time = time.time()
@@ -54,31 +63,39 @@ def classify_query(query: str) -> Tuple[str, float, float]:
             options={
                 "temperature": 0.0,
                 "num_predict": 5
-            }
+            },
+            logprobs=True,
         )
 
         latency = (time.time() - start_time) * 1000
 
         # Extract label
         label = response["message"]["content"].strip().upper()
-
-        # Validate
-        valid_labels = ["EASY", "MEDIUM", "HARD"]
-        for valid in valid_labels:
-            if valid in label:
-                # Simple confidence estimate
-                confidence = 0.85  # Default
-                return valid, confidence, latency
+        match = _LABEL_RE.search(label)
+        if match:
+            return match.group(0), _label_probability(response), latency
 
         logger.warning(
             "Classifier returned unrecognized label %r for query %r — falling back to MEDIUM",
             label, _sanitize_for_log(query),
         )
-        return "MEDIUM", 0.70, latency  # Fallback
+        return "MEDIUM", 0.0, latency  # Fallback: not a model judgment
 
     except Exception:
         logger.exception(
             "Classifier call failed for query %r — falling back to MEDIUM",
             _sanitize_for_log(query),
         )
-        return "MEDIUM", 0.50, 0
+        return "MEDIUM", 0.0, 0
+
+
+def _label_probability(response) -> float:
+    """
+    Probability the model assigned to the label it generated: exp of the sum
+    of the generated tokens' log-probabilities. Replaces a hardcoded 0.85,
+    which reported the same certainty for every query.
+    """
+    tokens = getattr(response, "logprobs", None) or []
+    if not tokens:
+        return 0.0  # older Ollama without logprobs: no real confidence available
+    return round(math.exp(sum(t.logprob for t in tokens)), 4)

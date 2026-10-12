@@ -214,6 +214,8 @@ Zero or near-zero rows in every file: **math-HARD (0)**, math-MEDIUM (≤8, one 
 | **train data actually used** | `/data/train.jsonl` (assumed = current 3,628) | **834 steps ⇒ ~2,223 balanced rows ⇒ the old 1,890-row train split** | **✖ critical** |
 | **eval data actually used** | `/data/valid.jsonl` (assumed = current 404) | **eval_samples_per_second × runtime = 210.0 at every eval (27 batches)** | **✖ critical** |
 
+**Update 2026-10-11, confirmed directly:** the Modal volume `routejudge-data` still holds the files the run trained on: `train.jsonl` with **1,890** rows (sha256 `efdb2fa8…`) and `valid.jsonl` with **210** rows (sha256 `538ae0ca…`). The local v2 `train.jsonl` (3,628 rows, `93d24131…`) was never uploaded.
+
 **Evidence for the data mismatch.** Re-running `validate_data.py`'s split on the current train_data.jsonl gives 1,890 train rows (MEDIUM 741) and 210 valid rows. Balancing gives 3 × 741 = 2,223 rows → 278 batches → 139 optimizer steps per epoch × 6 = **834**, which matches `max_steps` exactly. The current train.jsonl would give 3 × 1,488 = 4,464 rows → **1,674 steps**. Checkpoint epoch 1.0072 at step 140 also confirms 139 steps per epoch. Conclusion: **the v2 model was trained on v1 data**, and the new_data seeds (derivatives, capitals, story templates) never reached it. The docstring's "Trains the model on 2,684 examples" is also stale.
 
 ### Specific checks
@@ -310,7 +312,7 @@ What follows from this:
 - **Parsing:** `.strip().upper()`, then the *first of EASY, MEDIUM, HARD (in that order) that appears as a substring*.
   - That order biases toward EASY: `'MEDIUM\nEASY'` → EASY.
   - Substrings count: `"HARDLY"` → HARD.
-- **Confidence is a constant:** 0.85 for any valid label, 0.70 for the fallback, 0.50 on error. `router_service.py` compares this constant against thresholds, so the classifier confidence never blocks a RAG override (EASY needs > 0.8, and 0.85 always passes).
+- **Confidence is a constant:** 0.85 for any valid label, 0.70 for the fallback, 0.50 on error. *(Corrected 2026-10-12: an earlier version said `router_service.py` compares this constant against its thresholds. It doesn't: the RAG override thresholds use RAG's own confidence. The classifier's confidence is only passed through to the API response, so the constant was misleading output, not broken routing logic. Fixed in the serving phase: it is now the model's probability for its label.)*
 - **Invalid output** → MEDIUM at 0.70 with a warning log. **Exception** → MEDIUM at 0.50, latency 0.
 
 ---
@@ -403,7 +405,7 @@ Gold labels are mine (reasoning depth). ↓ = routed too cheap, ↑ = too expens
 2. eval_accuracy was used for selection but never logged. The accuracy curve is unrecoverable.
 3. The backend's `<query>` tags are a train/serve mismatch, and both system prompts are dead text.
 4. The `\n` stop is broken. Output isn't EOS-terminated. The parser prefers EASY on mixed output.
-5. Confidence is a hardcoded 0.85, which makes the RAG thresholds meaningless.
+5. Confidence is a hardcoded 0.85, reported identically for every query. *(Corrected: it does not affect the RAG thresholds, which use RAG's own confidence.)*
 6. 49% of rows are ungrammatical. Wrappers shift labels (mostly HARD→MEDIUM) and leak category.
 7. 17% of seeds have conflicting labels. The teacher is about 5% non-deterministic at temperature 0.
 8. Real traffic is mostly Portuguese; training is 100% English.
@@ -424,7 +426,7 @@ Gold labels are mine (reasoning depth). ↓ = routed too cheap, ↑ = too expens
 8. **[eval]** Model selection relies on a 60-sample, unlogged metric. It needs a larger held-out label-accuracy metric and it must be logged.
 9. **[training]** Loss covers the query tokens, so eval_loss can't be used as a signal for label quality. Label-only loss or label-only accuracy is needed.
 10. **[data]** Teacher noise: about 5% non-deterministic, and 17% of seeds have conflicting labels. Needs consensus or multi-sample labeling and conflict resolution.
-11. **[serving]** Output handling: the broken `\n` stop, missing EOS, EASY-first substring parsing, and constant confidence (which also disables the RAG gating logic).
+11. **[serving]** Output handling: the broken `\n` stop, missing EOS, EASY-first substring parsing, and constant confidence (misleading API output; corrected: it does not affect RAG gating).
 12. **[serving]** Feedback loop: ratings are all 5, unrated misroutes are invisible, and RAG trusts the ratings.
 13. **[serving]** Unverified artifact chain from final/ → merged/ → Ollama blob.
 

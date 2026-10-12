@@ -11,6 +11,11 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 
+# Retune training data: contains real WildChat user messages, so the files
+# stay out of the public repo. They are rebuilt exactly by data/v3/*.py;
+# hashes and counts live in data/v3/DATA_CARD.md and the run ledger.
+data/v3/*.jsonl
+
 # Local backups (hashes live in backups/*/MANIFEST.txt)
 backups/
 
@@ -22,6 +27,9 @@ backups/
 *.bin
 tinyllama-router-v2/**/tokenizer.json
 tinyllama-router-v2/**/tokenizer.model
+
+# Downloaded trained models (weights live on the Modal volume routejudge-models-v3)
+models/
 
 # Experiment tracking
 wandb/
