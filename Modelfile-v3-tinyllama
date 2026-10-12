@@ -1,7 +1,8 @@
 # RouteJudge classifier v3 — TinyLlama-1.1B-Chat fine-tuned on data/v3 (training/train_v3.py).
-# Weights: downloaded from the Modal volume routejudge-models-v3 into models/ (git-ignored).
-# Build:   ollama create routejudge-tinyllama-v3 -f Modelfile-v3-tinyllama --quantize q8_0
-FROM ./models/tinyllama-v3/merged
+# Weights: GGUF q8_0 exported on Modal (training/train_v3.py::export_gguf), downloaded
+#          into models/ (git-ignored). sha256 776cb8d6518491c64d0d7a1d0793b4e2ba31dd4989336b4dd922baa4f6f116bc
+# Build:   ollama create routejudge-tinyllama-v3 -f Modelfile-v3-tinyllama
+FROM ./models/tinyllama-v3-20261011-172634-q8_0.gguf
 
 # Must match training/train_v3.py build_prompt() exactly. The backend sends
 # "<query>\n...\n</query>" as the user message; this template wraps it into

@@ -1,0 +1,21 @@
+# RouteJudge classifier v3 — Qwen3-1.7B fine-tuned on data/v3 (training/train_v3.py).
+# Weights: GGUF q8_0 exported on Modal (training/train_v3.py::export_gguf), downloaded
+#          into models/ (git-ignored). sha256 ed4048f67828893528acdc5fb877166eaec57f5dfb4211d6167d85c5328441bf
+# Build:   ollama create routejudge-qwen3-v3 -f Modelfile-v3-qwen3
+FROM ./models/qwen3-v3-20261011-173602-q8_0.gguf
+
+# Same training/serving format as the TinyLlama classifier (build_prompt in
+# training/train_v3.py). It overrides the chat template stored in the GGUF:
+# the model was fine-tuned on this raw format, not on Qwen's chat format.
+TEMPLATE """### Query:
+{{ .Prompt }}
+
+### Label:
+"""
+
+PARAMETER temperature 0
+PARAMETER num_predict 4
+# Qwen3 ends a turn with <|im_end|> (its EOS, appended after every label in training).
+PARAMETER stop "<|im_end|>"
+PARAMETER stop "<|endoftext|>"
+PARAMETER stop "###"
