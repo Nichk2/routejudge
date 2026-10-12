@@ -16,8 +16,12 @@ class Config:
     """Configuration settings."""
     
     # Model names
-    CLASSIFIER_MODEL = os.getenv("CLASSIFIER_MODEL", "tinyllama-router-v2")
-    EASY_MODEL = os.getenv("EASY_MODEL", "tinyllama")
+    # v3 classifier: Qwen3-1.7B fine-tuned in the retune (training/train_v3.py,
+    # Modelfile-v3-qwen3). eval-v1: 78.3% accuracy vs 40.9% for tinyllama-router-v2.
+    CLASSIFIER_MODEL = os.getenv("CLASSIFIER_MODEL", "routejudge-qwen3-v3")
+    # tinyllama answered only 32% of EASY eval items correctly (Phase 4 tier
+    # check, experiments/tier_check/); qwen2.5:3b answered 82%.
+    EASY_MODEL = os.getenv("EASY_MODEL", "qwen2.5:3b")
     MEDIUM_MODEL = os.getenv("MEDIUM_MODEL", "qwen2.5:3b")
     HARD_MODEL = os.getenv("HARD_MODEL", "gpt-4")
     
