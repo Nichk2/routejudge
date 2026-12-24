@@ -14,8 +14,12 @@ export interface ClassifyResponse {
 export interface RouteAlternative {
   model: string;
   cost: number;
-  latency: number;
+  /** null = never measured for this model. */
+  latency: number | null;
 }
+
+/** Why the router picked the model — translated in the UI, unlike the English `reasoning` string. */
+export type RouteReasonCode = 'classifier' | 'history' | 'tier_floor';
 
 export interface RouteResponse {
   query_id: number | null;
@@ -23,10 +27,18 @@ export interface RouteResponse {
   difficulty: Difficulty;
   recommended_model: string;
   reasoning: string;
+  reason_code: RouteReasonCode;
+  /** Similar past queries the history (RAG) lookup used; null when it found none. */
+  rag_support: number | null;
+  rag_confidence: number | null;
+  /** Probability the classifier gave its own label; 0 when it couldn't be read (fallback path). */
   confidence: number;
   rag_used: boolean;
   estimated_cost: number;
-  estimated_latency_ms: number;
+  /** Measured classifier time for this request. */
+  classifier_latency_ms: number;
+  /** Typical answer time of the recommended model (measured offline); null = never measured. */
+  estimated_latency_ms: number | null;
   alternatives: RouteAlternative[] | null;
 }
 

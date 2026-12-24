@@ -55,3 +55,14 @@ MODEL_COSTS = {
     "gpt-3.5-turbo": 0.002,   # API
     "gpt-4": 0.03,            # API
 }
+
+# Median answer time per model, measured in the Phase 4 tier check on the
+# dev Mac (experiments/tier_check/answers_v1.jsonl, 114 answers each).
+# None = never measured (the retune made no paid API calls), and the UI
+# shows "not measured" instead of inventing a number.
+MODEL_LATENCY_MS = {
+    "tinyllama": 1100,
+    "qwen2.5:3b": 10850,
+    "gpt-3.5-turbo": None,
+    "gpt-4": None,
+}

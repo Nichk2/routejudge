@@ -51,7 +51,7 @@
   "stats": {
     "cards": {
       "totalQueries": "Total de consultas",
-      "avgLatency": "Média de latência",
+      "avgLatency": "Tempo médio do roteador",
       "costSaved": "Economia gerada",
       "hitRate": "Taxa de acerto"
     },
@@ -123,8 +123,17 @@
     },
     "result": {
       "cost": "Custo estimado",
-      "latency": "Latência",
-      "ragUsed": "RAG usado"
+      "ragUsed": "RAG usado",
+      "confidence": "{{value}}% de certeza",
+      "confidenceUnknown": "Confiança indisponível",
+      "routerTime": "Tempo do roteador",
+      "answerTime": "Tempo típico de resposta",
+      "notMeasured": "Não medido",
+      "reason": {
+        "classifier": "Classificada como {{tier}}, então vai para o modelo padrão desse nível.",
+        "history": "{{count}} perguntas parecidas favoreceram este modelo (confiança de {{confidence}}%).",
+        "tier_floor": "O histórico sugeriu um modelo mais fraco, então o padrão de {{tier}} foi mantido."
+      }
     },
     "feedback": {
       "question": "Essa recomendação foi útil?",

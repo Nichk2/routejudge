@@ -51,7 +51,7 @@
   "stats": {
     "cards": {
       "totalQueries": "Total queries",
-      "avgLatency": "Average latency",
+      "avgLatency": "Average router time",
       "costSaved": "Cost saved",
       "hitRate": "Satisfaction rate"
     },
@@ -123,8 +123,17 @@
     },
     "result": {
       "cost": "Estimated cost",
-      "latency": "Latency",
-      "ragUsed": "RAG used"
+      "ragUsed": "RAG used",
+      "confidence": "{{value}}% sure",
+      "confidenceUnknown": "Confidence unavailable",
+      "routerTime": "Router time",
+      "answerTime": "Typical answer time",
+      "notMeasured": "Not measured",
+      "reason": {
+        "classifier": "Classified as {{tier}}, so it goes to that tier's default model.",
+        "history": "{{count}} similar past questions favored this model ({{confidence}}% confidence).",
+        "tier_floor": "Past questions suggested a weaker model, so the {{tier}} default was kept."
+      }
     },
     "feedback": {
       "question": "Was this recommendation helpful?",

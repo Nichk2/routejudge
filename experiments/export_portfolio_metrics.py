@@ -64,6 +64,36 @@ def summary(metrics):
             "latencyMedianMs": round(metrics["latency_ms"]["p50"])}
 
 
+def full(metrics):
+    """Everything the collapsible 'full metrics' table shows, per model."""
+    return {
+        "perClass": {label: {"precision": pct(v["precision"]), "recall": pct(v["recall"]),
+                             "f1": pct(v["f1"]), "support": v["support"]}
+                     for label, v in metrics["per_class"].items()},
+        "confusion": metrics["confusion"]["matrix"],
+        "invalidOutputRate": pct(metrics["invalid_output_rate"]),
+        "latencyMs": {"p50": round(metrics["latency_ms"]["p50"]), "p95": round(metrics["latency_ms"]["p95"])},
+        "byDomainAccuracy": {d: pct(v["accuracy"]) for d, v in sorted(metrics["by_domain"].items())},
+    }
+
+
+def labels_by_domain(run_id):
+    """How many of each label a model gave inside each topic. The old model's
+    flaw was answering by topic (math -> EASY), so this, not accuracy per
+    topic, is what shows whether that shortcut is gone."""
+    counts = defaultdict(lambda: {"EASY": 0, "MEDIUM": 0, "HARD": 0})
+    for p in preds(run_id).values():
+        counts[p["domain"]][p["pred"]] += 1
+    return dict(sorted(counts.items()))
+
+
+def gold_by_domain(gold):
+    counts = defaultdict(lambda: {"EASY": 0, "MEDIUM": 0, "HARD": 0})
+    for g in gold.values():
+        counts[g["domain"]][g["label"]] += 1
+    return dict(sorted(counts.items()))
+
+
 def parallel_language_accuracy(run_id, gold):
     """Accuracy per language on the hand-written items, which are the same
     tasks written in EN, PT and ZH, so differences reflect language, not question mix."""
@@ -139,8 +169,20 @@ def main(out_path):
             "tinyllama": parallel_language_accuracy(RUN_OFFICIAL["tinyllama"], gold),
             "qwen3": parallel_language_accuracy(RUN_OFFICIAL["qwen3"], gold)},
         "qwenTwoLevelErrors": two_level_errors,
+        "full": {"baseline": full(baseline), **{model: full(m) for model, m in official.items()}},
+        "labelsByDomain": {"baseline": labels_by_domain(RUN_BASELINE),
+                           "qwen3": labels_by_domain(RUN_OFFICIAL["qwen3"]),
+                           "gold": gold_by_domain(gold)},
         "targets": {"accuracy": 70, "hardRecall": 70, "underRouting": 15, "languageGap": 5},
         "costUsd": 2.5,
+        # Where each step ran, straight from the runs' compute records.
+        "compute": {
+            "teacherGpu": run(RUN_TEACHER)["compute"]["gpu"],
+            "train": {model: {"gpu": run(run_id)["compute"]["gpu"],
+                              "minutes": run(run_id)["compute"]["minutes"]}
+                      for model, run_id in RUN_TRAIN.items()},
+            "evalMachine": run(RUN_OFFICIAL["qwen3"])["compute"]["machine"],
+        },
         "examples": examples,
     }
 

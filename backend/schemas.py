@@ -67,10 +67,19 @@ class RouteResponse(BaseModel):
     difficulty: str
     recommended_model: str
     reasoning: str
+    # Why the model was picked, as a code the frontend translates:
+    # "classifier" (tier default), "history" (RAG override) or
+    # "tier_floor" (RAG suggested a weaker model and was refused).
+    reason_code: str
+    rag_support: Optional[int] = None       # similar past queries RAG used
+    rag_confidence: Optional[float] = None
     confidence: float
     rag_used: bool
     estimated_cost: float
-    estimated_latency_ms: float
+    classifier_latency_ms: float            # measured on this request
+    # Typical answer time of the recommended model (config.MODEL_LATENCY_MS);
+    # None when it was never measured.
+    estimated_latency_ms: Optional[float] = None
     alternatives: Optional[List[Dict[str, Any]]] = None
 
 class FeedbackRequest(BaseModel):

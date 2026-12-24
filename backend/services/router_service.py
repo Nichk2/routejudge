@@ -62,16 +62,23 @@ class Router:
         # Step 3: Tiered override policy
         model = default_model
         reason = f"{difficulty} query → {default_model} (classifier)"
+        # Machine-readable twin of `reason`, so the frontend can explain the
+        # decision in the user's language instead of showing this English string.
+        reason_code = "classifier"
         rag_used = False
+        rag_support = None
+        rag_confidence = None
 
         if rag_recommendation:
             rag_model = rag_recommendation["model"]
             rag_confidence = rag_recommendation["confidence"]
             support = rag_recommendation["similar_queries_used"]
+            rag_support = support
             below_floor = MODEL_CAPABILITY.get(rag_model, 0) < MODEL_CAPABILITY.get(default_model, 0)
 
             if below_floor:
-                pass  # tier floor: keep the classifier's tier default
+                # Tier floor: keep the classifier's tier default.
+                reason_code = "tier_floor"
 
             elif difficulty == "EASY":
                 if rag_confidence > EASY_MIN_CONFIDENCE and support >= EASY_MIN_SUPPORT:
@@ -88,6 +95,7 @@ class Router:
                     model, rag_used = rag_model, True
 
             if rag_used:
+                reason_code = "history"
                 reason = (
                     f"RAG: {support} similar {difficulty} queries favor {rag_model} "
                     f"(confidence {rag_confidence:.0%})"
@@ -98,6 +106,9 @@ class Router:
             "difficulty": difficulty,
             "confidence": confidence,
             "reason": reason,
+            "reason_code": reason_code,
+            "rag_support": rag_support,
+            "rag_confidence": rag_confidence,
             "rag_used": rag_used,
             "latency_ms": latency_ms,
         }

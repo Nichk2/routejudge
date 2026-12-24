@@ -4,17 +4,12 @@
 
 from fastapi import APIRouter, HTTPException, Request
 
-from backend.config import MODEL_COSTS
+from backend.config import MODEL_COSTS, MODEL_LATENCY_MS
 from backend.core.limiter import limiter
 from backend.schemas import RouteRequest, RouteResponse
 from backend.repositories.query_history_repo import insert_query_log
 
 router = APIRouter()
-
-# Rough expected model latency per tier, for the response's estimated_latency_ms
-# — distinct from the classifier's own call latency (logged separately).
-TIER_LATENCY_MS = {"EASY": 50, "MEDIUM": 300, "HARD": 1200}
-
 
 @router.post("/route", response_model=RouteResponse)
 @limiter.limit("20/minute")
@@ -53,10 +48,11 @@ async def route_query(request: Request, body: RouteRequest):
                 print(f"⚠️ Failed to store embedding for query {query_id}: {e}")
 
         # Step 4: Prepare response
+        # Built from config so it can't drift from the routing tables; latency
+        # is None for models that were never measured.
         alternatives = [
-            {"model": "tinyllama", "cost": 0.0001, "latency": 50},
-            {"model": "qwen2.5:3b", "cost": 0.0012, "latency": 300},
-            {"model": "gpt-4", "cost": 0.03, "latency": 1200}
+            {"model": name, "cost": cost, "latency": MODEL_LATENCY_MS.get(name)}
+            for name, cost in MODEL_COSTS.items()
         ]
 
         return RouteResponse(
@@ -65,10 +61,14 @@ async def route_query(request: Request, body: RouteRequest):
             difficulty=difficulty,
             recommended_model=model,
             reasoning=result["reason"],
+            reason_code=result["reason_code"],
+            rag_support=result["rag_support"],
+            rag_confidence=result["rag_confidence"],
             confidence=result["confidence"],
             rag_used=result["rag_used"],
             estimated_cost=cost,
-            estimated_latency_ms=TIER_LATENCY_MS.get(difficulty, 300),
+            classifier_latency_ms=result["latency_ms"],
+            estimated_latency_ms=MODEL_LATENCY_MS.get(model),
             alternatives=alternatives
         )
 

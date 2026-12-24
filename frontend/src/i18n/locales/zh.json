@@ -51,7 +51,7 @@
   "stats": {
     "cards": {
       "totalQueries": "查询总数",
-      "avgLatency": "平均延迟",
+      "avgLatency": "平均路由耗时",
       "costSaved": "节省的成本",
       "hitRate": "满意率"
     },
@@ -122,8 +122,17 @@
     },
     "result": {
       "cost": "预估成本",
-      "latency": "延迟",
-      "ragUsed": "已使用RAG"
+      "ragUsed": "已使用RAG",
+      "confidence": "把握度 {{value}}%",
+      "confidenceUnknown": "置信度不可用",
+      "routerTime": "路由耗时",
+      "answerTime": "典型回答时间",
+      "notMeasured": "未测量",
+      "reason": {
+        "classifier": "判定为{{tier}}，因此使用该级别的默认模型。",
+        "history": "{{count}}个相似的历史问题更倾向于该模型（置信度{{confidence}}%）。",
+        "tier_floor": "历史记录建议使用较弱的模型，因此保留了{{tier}}级别的默认模型。"
+      }
     },
     "feedback": {
       "question": "这个建议有帮助吗？",
