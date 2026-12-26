@@ -2,6 +2,8 @@
 
 RouteJudge analyzes a prompt, classifies its difficulty (`EASY` / `MEDIUM` / `HARD`), and is meant to help pick a cost-effective model.
 
+Fine-tuned classifier (LoRA adapter and model card): [routejudge-qwen3-1.7b-v3-lora on Hugging Face](https://huggingface.co/Nihck/routejudge-qwen3-1.7b-v3-lora)
+
 This README is a command cheat sheet. Run everything from the project root unless noted.
 
 ---
